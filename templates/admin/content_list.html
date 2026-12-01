@@ -1,0 +1,19 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<h1>{{ sections[section] }}</h1>
+{% if spec.create %}<p><a href="{{ url_for('backoffice.edit_content', section=section) }}">Добавить запись</a></p>{% endif %}
+{% for record in records %}
+  <article class="admin-card">
+    <h2>{{ record|attr(spec.title) }}</h2>
+    {% if section == 'reviews' %}
+      <p>{{ record.created_at.strftime('%d.%m.%Y') }} · {% if record.approved %}Одобрен{% else %}Ожидает модерации{% endif %}</p>
+      <p class="preserve-lines">{{ record.text }}</p>
+    {% endif %}
+    {% if spec.fields %}<a href="{{ url_for('backoffice.edit_content', section=section, record_id=record.id) }}">Редактировать</a>{% endif %}
+    {% if section == 'promotions' %}<a href="{{ url_for('backoffice.edit_promotion_items', record_id=record.id) }}">Позиции меню</a>{% endif %}
+    {% if spec.delete %}<a href="{{ url_for('backoffice.delete_content', section=section, record_id=record.id) }}">Удалить</a>{% endif %}
+  </article>
+{% else %}
+  <p>Пока нет записей.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Управление котокафе{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/catcafe-admin.css') }}">
+  <script src="{{ url_for('static', filename='js/admin-session.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="{{ url_for('home') }}">Котокафе</a>
+    {% if g.admin %}
+    <nav class="nav" aria-label="Администрирование">
+      <a href="{{ url_for('backoffice.index') }}">Панель управления</a>
+      <form method="post" action="{{ url_for('backoffice.logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button type="submit">Выйти</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main class="container admin-panel">
+    {% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<h1>Панель управления</h1>
+<ul class="admin-list">
+  {% for key, label in sections.items() if g.admin.role == 'superadmin' or key in g.admin.permissions %}
+    <li><a href="{{ url_for('backoffice.content_list', section=key) }}">{{ label }}</a></li>
+  {% endfor %}
+  {% if g.admin.role == 'superadmin' %}
+    <li><a href="{{ url_for('backoffice.accounts') }}">Управление администраторами</a></li>
+  {% elif not g.admin.permissions %}
+    <li>Главный администратор пока не назначил тебе разделы.</li>
+  {% endif %}
+</ul>
+{% endblock %}

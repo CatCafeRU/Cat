@@ -1,0 +1,42 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<h1>{{ sections[section] }} · {% if record_id is none %}новая запись{% else %}редактирование{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" class="admin-form">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% for field in spec.fields %}
+    {% set value = values[field.name] %}
+    {% if field.kind == 'checkbox' %}
+      <label><input name="{{ field.name }}" type="checkbox"{% if value %} checked{% endif %}> {{ field.label }}</label>
+    {% else %}
+    <label>{{ field.label }}
+      {% if field.kind == 'textarea' %}
+        <textarea name="{{ field.name }}" rows="5" maxlength="{{ field.limit }}"{% if field.required %} required{% endif %}>{{ value }}</textarea>
+      {% elif field.kind == 'file' %}
+        <input name="{{ field.name }}" type="file" accept="image/png,image/jpeg,image/webp"{% if field.required and not value %} required{% endif %}>
+        {% if value %}<a href="{{ url_for('media', filename=value) }}">Текущее изображение</a>{% endif %}
+      {% elif field.kind == 'promotion' %}
+        <select name="{{ field.name }}" required>
+          <option value="">Выбери акцию</option>
+          {% for promotion in promotions %}
+            <option value="{{ promotion.id }}"{% if value|string == promotion.id|string %} selected{% endif %}>{{ promotion.title }}</option>
+          {% endfor %}
+        </select>
+      {% elif field.kind == 'discount' %}
+        <select name="{{ field.name }}">
+          <option value="percent"{% if value == 'percent' %} selected{% endif %}>Проценты</option>
+          <option value="fixed"{% if value == 'fixed' %} selected{% endif %}>Фиксированная сумма</option>
+        </select>
+      {% else %}
+        {% set input_type = 'number' if field.kind in ('decimal', 'integer') else field.kind %}
+        <input name="{{ field.name }}" value="{{ value }}" type="{{ input_type }}"
+          {% if field.limit %}maxlength="{{ field.limit }}"{% endif %}
+          {% if input_type == 'number' %}min="0" step="{{ '0.01' if field.kind == 'decimal' else '1' }}"{% endif %}
+          {% if field.required %}required{% endif %}>
+      {% endif %}
+    </label>
+    {% endif %}
+  {% endfor %}
+  <button type="submit">Сохранить</button>
+</form>
+<p><a href="{{ url_for('backoffice.content_list', section=section) }}">Вернуться к списку</a></p>
+{% endblock %}
