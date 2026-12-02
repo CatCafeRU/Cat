@@ -1,0 +1,12 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<h1>Удалить запись?</h1>
+<p>{{ record|attr(spec.title) }}</p>
+{% if section == 'reviews' %}<p class="preserve-lines">{{ record.text }}</p>{% endif %}
+{% if section == 'promotions' %}<p>Связанные купоны также будут удалены.</p>{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <button type="submit">Подтвердить удаление</button>
+</form>
+<p><a href="{{ url_for('backoffice.content_list', section=section) }}">Отмена</a></p>
+{% endblock %}

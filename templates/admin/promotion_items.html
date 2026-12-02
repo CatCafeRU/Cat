@@ -1,0 +1,17 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<h1>Позиции акции «{{ promotion.title }}»</h1>
+<form method="post" class="admin-form">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <fieldset>
+    <legend>Позиции меню</legend>
+    {% for item in items %}
+      <label><input type="checkbox" name="item_id" value="{{ item.id }}"{% if item.id|string in linked %} checked{% endif %}> {{ item.category }} · {{ item.name }}{% if not item.active %} (скрыта в меню){% endif %}</label>
+    {% else %}
+      <p>В меню пока нет позиций.</p>
+    {% endfor %}
+  </fieldset>
+  <button type="submit">Сохранить</button>
+</form>
+<p><a href="{{ url_for('backoffice.content_list', section='promotions') }}">Вернуться к акциям</a></p>
+{% endblock %}

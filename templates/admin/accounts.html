@@ -1,0 +1,45 @@
+{% extends 'admin/base.html' %}
+{% macro permissions(selected) %}
+  <fieldset>
+    <legend>Доступ к разделам</legend>
+    {% for key, label in sections.items() %}
+      <label><input type="checkbox" name="permission" value="{{ key }}" {% if key in selected %} checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+{% endmacro %}
+{% block content %}
+<h1>Управление администраторами</h1>
+<section>
+  <h2>Создать администратора</h2>
+  <form method="post" class="admin-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Логин <input name="login" minlength="3" maxlength="80" autocomplete="off" required></label>
+    <label>Email <input type="email" name="email" maxlength="254" required></label>
+    <label>Пароль <input type="password" name="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+    {{ permissions([]) }}
+    <button type="submit">Создать</button>
+  </form>
+</section>
+<section>
+  <h2>Аккаунты</h2>
+  {% for user in accounts %}
+    <article class="admin-card">
+      <h3>{{ user.login }}{% if user.role == 'superadmin' %} (главный администратор){% endif %}</h3>
+      <p>{{ user.email }}</p>
+      <p>Создан {{ user.created_at.strftime('%d.%m.%Y %H:%M') }} UTC</p>
+      <p>Последний вход {% if user.last_login %}{{ user.last_login.strftime('%d.%m.%Y %H:%M') }} UTC{% else %}ещё не входил{% endif %}</p>
+      {% if user.role == 'admin' %}
+        <form method="post" class="admin-form" action="{{ url_for('backoffice.update_permissions', account_id=user.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          {{ permissions(user.permissions) }}
+          <button type="submit">Сохранить права</button>
+        </form>
+        <form method="post" action="{{ url_for('backoffice.delete_account', account_id=user.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button type="submit">Удалить аккаунт</button>
+        </form>
+      {% endif %}
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}
