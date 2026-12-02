@@ -1,0 +1,17 @@
+.admin-panel a { text-decoration: underline; }
+.admin-panel section { margin-block: 1.5rem; }
+.admin-panel .admin-card { border: 1px solid currentColor; border-radius: .75rem; margin-block: .75rem; padding: 1rem; }
+.admin-card a { display: inline-block; margin-inline-end: .75rem; }
+.admin-form { display: grid; align-items: start; gap: .75rem; max-width: 40rem; }
+.admin-form label { display: block; }
+.admin-form input:not([type="checkbox"]), .admin-form select, .admin-form textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: .5rem;
+  font: inherit;
+}
+.admin-panel button, .site-header button { padding: .45rem .8rem; font: inherit; cursor: pointer; }
+.admin-form button { justify-self: start; }
+.admin-panel fieldset { display: grid; gap: .35rem; padding: .75rem; }
+.admin-panel .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
