@@ -38,7 +38,12 @@
 Структура проекта:
 ```bash
 ├── auto_tests/
-│   ├── const.py               # Константы
-│   ├── test_homepage_api.py   # API-тестирование главной страницы
-│   └── test_homepage_ui.py    # UI-тестирование главной страницы
+│   ├── const.py                          # Константы
+│   ├── test_homepage_api.py              # API-тестирование главной страницы
+│   ├── test_homepage_ui.py               # UI-тестирование главной страницы
+│   ├── test_menu_and_promotion_api.py    # API-тестирование старниц меню и акций
+│   ├── test_cats_api.py                  # API-тестирование старницы коты
+│   └── test_about_api.py                 # API-тестирование старницы о нас
 ```
+
+### 5. status — статусы тестов (пройдены/не пройдены)
