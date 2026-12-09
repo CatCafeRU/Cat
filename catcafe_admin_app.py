@@ -7,6 +7,7 @@ from sqlalchemy import event
 
 import app as original
 from catcafe_admin.content import admin_bp
+from catcafe_admin.public import public_bp
 from models import db
 
 
@@ -50,6 +51,8 @@ def create_app(config=None):
         app.jinja_loader,
     ])
     app.register_blueprint(admin_bp)
+    app.register_blueprint(public_bp)
+    app.jinja_env.globals["public_updates_enabled"] = True
     return app
 
 

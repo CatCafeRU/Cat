@@ -1,0 +1,13 @@
+<ul class="coupon-list">
+  {% for promotion, coupon in coupon_offers %}
+    <li>
+      <strong>{{ coupon.code }}</strong> · {{ promotion.title }}
+      {% if coupon.discount %} · {{ coupon.discount }}
+      {% elif coupon.discount_value is not none %}
+        · {{ coupon.discount_value | price }}{% if coupon.discount_type == 'percent' %}%{% else %} ₽{% endif %}
+      {% endif %}
+      {% if coupon.min_order is not none %} (заказ от {{ coupon.min_order | price }} ₽){% endif %}
+      {% if coupon.conditions %}<p>{{ coupon.conditions }}</p>{% endif %}
+    </li>
+  {% endfor %}
+</ul>

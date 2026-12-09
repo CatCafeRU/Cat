@@ -17,6 +17,10 @@
       <a href="{{ url_for('menu') }}">Меню</a>
       <a href="{{ url_for('cats') }}">Коты</a>
       <a href="{{ url_for('promotions') }}">Акции</a>
+      {% if public_updates_enabled|default(false) %}
+      <a href="{{ url_for('updates.news_list') }}">Новости</a>
+      <a href="{{ url_for('updates.gallery') }}">Галерея</a>
+      {% endif %}
       <a href="{{ url_for('about') }}">О нас</a>
       <a href="{{ url_for('contacts') }}">Контакты</a>
     </nav>

@@ -1,0 +1,18 @@
+{% extends 'legacy/promotions.html' %}
+{% block content %}
+{{ super() }}
+{% for promotion in promotions if items_by_promotion.get(promotion.id) %}
+<section>
+  <h2>Позиции меню по акции «{{ promotion.title }}»</h2>
+  <ul>
+    {% for item in items_by_promotion[promotion.id] %}<li>{{ item.name }}</li>{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% if coupon_offers %}
+<section>
+  <h2>Условия выдачи купонов</h2>
+  {% include 'extended/coupon_offers.html' %}
+</section>
+{% endif %}
+{% endblock %}
