@@ -1,0 +1,43 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM ghcr.io/astral-sh/uv:0.12.19 AS uv
+        FROM python:3.14-slim
+        COPY --from=uv /uv /usr/local/bin/uv
+        WORKDIR /app
+        COPY pyproject.toml uv.lock README.md ./
+        RUN uv sync --locked --no-dev
+        ENV PATH="/app/.venv/bin:$PATH"
+        COPY app.py models.py ./
+        COPY catcafe_admin/ ./catcafe_admin/
+        COPY templates/ ./templates/
+        COPY static/ ./static/
+        COPY media/ ./media/
+    environment:
+      SQLITE_PATH: sqlite:////data/cafe.sqlite3
+    volumes:
+      - ./db.sqlite3:/seed.sqlite3:ro
+      - cafe_data:/data
+      - cafe_uploads:/app/media/uploads
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -f /data/cafe.sqlite3 ]; then
+          cp /seed.sqlite3 /data/seed.tmp
+          mv /data/seed.tmp /data/cafe.sqlite3
+        fi
+        exec flask --app app:create_app run --host=0.0.0.0 --port=5000
+    ports:
+      - "127.0.0.1:${CATCAFE_PORT:-8000}:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:5000/admin/login', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+volumes:
+  cafe_data:
+  cafe_uploads:
