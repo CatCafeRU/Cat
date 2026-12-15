@@ -13,6 +13,7 @@
         <textarea name="{{ field.name }}" rows="5" maxlength="{{ field.limit }}"{% if field.required %} required{% endif %}>{{ value }}</textarea>
       {% elif field.kind == 'file' %}
         <input name="{{ field.name }}" type="file" accept="image/png,image/jpeg,image/webp"{% if field.required and not value %} required{% endif %}>
+        <small>PNG, JPEG или WebP, до 5 МБ.</small>
         {% if value %}<a href="{{ url_for('media', filename=value) }}">Текущее изображение</a>{% endif %}
       {% elif field.kind == 'promotion' %}
         <select name="{{ field.name }}" required>
@@ -28,9 +29,10 @@
         </select>
       {% else %}
         {% set input_type = 'number' if field.kind in ('decimal', 'integer') else field.kind %}
-        <input name="{{ field.name }}" value="{{ value }}" type="{{ input_type }}"
+        <input name="{{ field.name }}" value="{{ value }}" type="{{ 'tel' if field.name == 'phone' else input_type }}"
+          {% if field.name == 'phone' %}inputmode="tel"{% endif %}
           {% if field.limit %}maxlength="{{ field.limit }}"{% endif %}
-          {% if input_type == 'number' %}min="0" step="{{ '0.01' if field.kind == 'decimal' else '1' }}"{% endif %}
+          {% if input_type == 'number' %}min="0" max="{{ '9999999.99' if field.kind == 'decimal' else '9999999' }}" step="{{ '0.01' if field.kind == 'decimal' else '1' }}"{% endif %}
           {% if field.required %}required{% endif %}>
       {% endif %}
     </label>

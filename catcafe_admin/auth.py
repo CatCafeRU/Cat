@@ -1,3 +1,4 @@
+import os
 import re
 from datetime import timedelta
 from hashlib import sha256
@@ -40,6 +41,16 @@ def account_values(login, email, password):
     if not 12 <= len(password) <= 256:
         raise ValueError("Пароль должен содержать от 12 до 256 символов.")
     return {"login": login, "email": email, "password_hash": generate_password_hash(password)}
+
+
+def bootstrap_admin():
+    """Only initialize an unconfigured installation, never reset existing credentials."""
+    password = os.getenv("CATCAFE_ADMIN_PASSWORD")
+    if not password or db.session.scalar(db.select(Admin.id).filter_by(role="superadmin")) is not None:
+        return
+    values = account_values(os.getenv("CATCAFE_ADMIN_LOGIN", "admin"), os.getenv("CATCAFE_ADMIN_EMAIL", ""), password)
+    db.session.add(Admin(role="superadmin", **values))
+    db.session.commit()
 
 
 @admin_bp.cli.command("init-admin")
@@ -89,6 +100,11 @@ def protect_admin():
         submitted = request.form.get("csrf", "").encode()
         if not expected or not compare_digest(expected.encode(), submitted):
             abort(400, "Недействительный токен формы. Обнови страницу.")
+
+
+@admin_bp.errorhandler(413)
+def upload_too_large(_error):
+    return render_template("admin/too_large.html", error="Файл или форма слишком большие. Выбери изображение до 5 МБ."), 413
 
 
 @admin_bp.after_request

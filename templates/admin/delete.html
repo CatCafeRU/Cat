@@ -4,6 +4,7 @@
 <p>{{ record|attr(spec.title) }}</p>
 {% if section == 'reviews' %}<p class="preserve-lines">{{ record.text }}</p>{% endif %}
 {% if section == 'promotions' %}<p>Связанные купоны также будут удалены.</p>{% endif %}
+{% if section == 'menu' %}<p>Блюдо также исчезнет из всех акций.</p>{% endif %}
 <form method="post">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   <button type="submit">Подтвердить удаление</button>

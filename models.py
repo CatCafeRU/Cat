@@ -48,6 +48,12 @@ class MenuItem(db.Model):
     description_en = db.Column(db.Text)
     price = db.Column(db.Numeric(9, 2))
     icon = db.Column(db.String(10))
+    image = db.Column(db.String(100))
+    nutrition_fields = ("calories", "protein", "fat", "carbs")
+    calories = db.Column(db.Numeric(9, 2))
+    protein = db.Column(db.Numeric(9, 2))
+    fat = db.Column(db.Numeric(9, 2))
+    carbs = db.Column(db.Numeric(9, 2))
     sort_order = db.Column(db.Integer)
     active = db.Column(db.Boolean)
 

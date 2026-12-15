@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Котокафе{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/catcafe-public.css') }}">
 </head>
 <body>
   <header class="site-header">
@@ -17,10 +18,8 @@
       <a href="{{ url_for('menu') }}">Меню</a>
       <a href="{{ url_for('cats') }}">Коты</a>
       <a href="{{ url_for('promotions') }}">Акции</a>
-      {% if public_updates_enabled|default(false) %}
       <a href="{{ url_for('updates.news_list') }}">Новости</a>
       <a href="{{ url_for('updates.gallery') }}">Галерея</a>
-      {% endif %}
       <a href="{{ url_for('about') }}">О нас</a>
       <a href="{{ url_for('contacts') }}">Контакты</a>
     </nav>

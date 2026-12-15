@@ -1,11 +1,21 @@
+from datetime import date
 from flask import Blueprint, abort, render_template, request
 from sqlalchemy import select
 
-from app import current_promotions
-from models import Coupon, MenuItem, db
+from models import Coupon, MenuItem, Promotion, db
 from .schema import GalleryPhoto, News, promotion_items, utc_now
 
 public_bp = Blueprint("updates", __name__)
+
+
+def current_promotions():
+    today = date.today()
+    promos = Promotion.query.filter_by(active=True).all()
+    return [
+        p for p in promos
+        if (p.starts_at is None or p.starts_at <= today)
+        and (p.ends_at is None or p.ends_at >= today)
+    ]
 
 
 def published_news():

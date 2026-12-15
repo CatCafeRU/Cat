@@ -1,9 +1,0 @@
-{% extends 'legacy/home.html' %}
-{% block content %}
-{{ super() }}
-<nav aria-label="Ещё о котокафе">
-  <a href="{{ url_for('updates.news_list') }}">Новости кафе</a> ·
-  <a href="{{ url_for('updates.gallery') }}">Фотогалерея</a>
-</nav>
-<script src="{{ url_for('static', filename='js/promotion-banners.js') }}" defer></script>
-{% endblock %}

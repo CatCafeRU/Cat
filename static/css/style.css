@@ -210,3 +210,11 @@ a:hover { color: var(--peach); }
   .carousel-btn { width: 36px; height: 36px; font-size: 1.2rem; }
   .hero { padding: 2rem 1rem; }
 }
+.container, .site-footer { overflow-wrap: anywhere; }
+.dish-photo { width: 5rem; height: 5rem; border-radius: .75rem; object-fit: cover; }
+.menu-icon { flex: none; }
+@media (max-width: 600px) {
+  .menu-item { flex-wrap: wrap; gap: .6rem; }
+  .menu-body { flex-basis: 100%; }
+  .menu-price { margin-left: auto; }
+}

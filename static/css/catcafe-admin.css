@@ -15,3 +15,13 @@
 .admin-form button { justify-self: start; }
 .admin-panel fieldset { display: grid; gap: .35rem; padding: .75rem; }
 .admin-panel .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.admin-panel [role="alert"] {
+  padding: .8rem 1rem;
+  color: #861f16;
+  background: #ffede9;
+  border-left: .3rem solid currentColor;
+  scroll-margin-top: 12rem;
+}
+.admin-form { grid-template-columns: minmax(0, 1fr); }
+.admin-form fieldset, .admin-form label { min-width: 0; }

@@ -14,7 +14,7 @@
 <section class="carousel" id="carousel">
   <div class="carousel-track">
     {% for s in slides %}
-      <div class="carousel-slide {% if loop.first %}active{% endif %}">
+      <div data-index="{{ loop.index0 }}" class="carousel-slide {% if loop.first %}active{% endif %}">
         {% if s.image %}
           <img src="{{ url_for('media', filename=s.image) }}" alt="{{ s.caption }}">
         {% endif %}
@@ -78,4 +78,9 @@
   {% endif %}
 </section>
 {% endif %}
+<nav aria-label="Ещё о котокафе">
+  <a href="{{ url_for('updates.news_list') }}">Новости кафе</a> ·
+  <a href="{{ url_for('updates.gallery') }}">Фотогалерея</a>
+</nav>
+<script src="{{ url_for('static', filename='js/promotion-banners.js') }}" defer></script>
 {% endblock %}

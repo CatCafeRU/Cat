@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}{{ article.title if article else 'Новости кафе' }} — Котокафе{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/catcafe-public.css') }}">
 {% if article %}
   <article class="news-detail">
     <p><a href="{{ url_for('updates.news_list') }}">Все новости</a></p>

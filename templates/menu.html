@@ -10,9 +10,14 @@
       {% for it in items %}
         <li class="menu-item">
           <span class="menu-icon">{{ it.icon }}</span>
+          {% if it.image %}<img class="dish-photo" src="{{ url_for('media', filename=it.image) }}" alt="{{ it.name }}" loading="lazy">{% endif %}
           <div class="menu-body">
             <div class="menu-name">{{ it.name }}</div>
             {% if it.description %}<div class="menu-desc">{{ it.description }}</div>{% endif %}
+            {% set nutrients = [('Калорийность', it.calories, 'ккал'), ('Белки', it.protein, 'г'), ('Жиры', it.fat, 'г'), ('Углеводы', it.carbs, 'г')] %}
+            {% for label, amount, unit in nutrients if amount is not none %}
+              <small>{{ label }} {{ amount|price }} {{ unit }}</small>{% if not loop.last %} · {% endif %}
+            {% endfor %}
           </div>
           <div class="menu-price">{{ it.price | price }} ₽</div>
         </li>
@@ -20,4 +25,10 @@
     </ul>
   </section>
 {% endfor %}
+{% if coupon_offers %}
+<section>
+  <h2>Купоны и скидки</h2>
+  {% include 'extended/coupon_offers.html' %}
+</section>
+{% endif %}
 {% endblock %}

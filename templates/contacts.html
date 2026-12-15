@@ -16,9 +16,10 @@
 {% else %}
   <p>Контакты пока не заполнены.</p>
 {% endif %}
-{% if social_links %}
+{% if social_links or (contact and contact.social_url) %}
   <h2>Соцсети</h2>
   <ul class="contacts-list">
+    {% if contact and contact.social_url %}<li><a href="{{ contact.social_url }}" rel="noopener" target="_blank">Соцсеть кафе</a></li>{% endif %}
     {% for s in social_links %}
       <li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.name }}</a></li>
     {% endfor %}

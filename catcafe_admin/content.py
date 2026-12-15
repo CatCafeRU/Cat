@@ -34,10 +34,17 @@ class Section:
 
 RESOURCES = {
     "menu": Section(MenuItem, "name", (
+        Field("category", "Категория", limit=100),
+        Field("icon", "Иконка (эмодзи)", required=False, limit=10),
         Field("name", "Название", limit=150),
         Field("description", "Описание", "textarea", False, 12000),
         Field("price", "Цена, ₽", "decimal"),
-    )),
+        Field("calories", "Калорийность, ккал", "decimal", False),
+        Field("protein", "Белки, г", "decimal", False),
+        Field("fat", "Жиры, г", "decimal", False),
+        Field("carbs", "Углеводы, г", "decimal", False),
+        Field("image", "Фотография блюда", "file", False),
+    ), create=True, delete=True),
     "promotions": Section(Promotion, "title", (
         Field("title", "Название", limit=200),
         Field("description", "Описание", "textarea", limit=12000),
@@ -119,6 +126,8 @@ def record_for(section, spec, record_id):
 
 
 def fresh_record(section, spec):
+    if section == "menu":
+        return MenuItem(category_en="", name_en="", description_en="", icon="🍽️", sort_order=0, active=True)
     if section == "promotions":
         return Promotion(title_en="", description_en="", active=True, show_banner=False)
     if section == "coupons":
@@ -218,6 +227,10 @@ def read_fields(spec, record):
         try:
             values[field.name] = parse_value(field, value)
         except ValueError as exc:
+            if field.kind == "decimal":
+                raise ValueError(f"{field.label} — введи от 0 до 9 999 999,99, до двух знаков после запятой.") from exc
+            if field.name == "phone":
+                raise ValueError("Телефон — введи 7–15 цифр. Можно использовать + в начале, пробелы, скобки и дефисы.") from exc
             raise ValueError(f"{field.label} — недопустимое значение.") from exc
     return values
 
@@ -248,7 +261,9 @@ def parse_value(field, value):
         raise ValueError
     if field.kind == "email" and not email_valid(value):
         raise ValueError
-    if field.name == "phone" and not re.fullmatch(r"\+?[0-9 ()-]+", value):
+    if field.name == "phone" and (
+        not re.fullmatch(r"\+?[0-9 ()-]+", value) or not 7 <= len(re.findall(r"[0-9]", value)) <= 15
+    ):
         raise ValueError
     if field.kind == "url" and value:
         parsed = urlsplit(value)
@@ -311,6 +326,8 @@ def delete_content(section, record_id):
     if section == "promotions":
         db.session.execute(db.delete(promotion_items).where(promotion_items.c.promotion_id == record_id))
         db.session.execute(db.delete(Coupon).where(Coupon.promotion_id == record_id))
+    if section == "menu":
+        db.session.execute(db.delete(promotion_items).where(promotion_items.c.menuitem_id == record_id))
     db.session.delete(record)
     db.session.commit()
     remove_managed_image(image)
