@@ -4,7 +4,7 @@
 |AUTO-1|✅|
 |AUTO-2|✅|
 |AUTO-3|✅|
-|AUTO-4|❌|
+|AUTO-4|✅|
 |AUTO-5|✅|
 |AUTO-6|✅|
 |AUTO-7|❌|
@@ -27,9 +27,9 @@
 |AUTO-24|✅|
 |AUTO-25|✅|
 |AUTO-26|✅|
-|AUTO-27|❌|
-|AUTO-28|❌|
-|AUTO-29|❌|
+|AUTO-27|✅|
+|AUTO-28|✅|
+|AUTO-29|✅|
 |AUTO-30|✅|
 |AUTO-31|✅|
 |AUTO-32|❌|
