@@ -7,6 +7,7 @@ from sqlalchemy import event
 
 from catcafe_admin.content import admin_bp
 from catcafe_admin.auth import bootstrap_admin
+from catcafe_admin.seed import cleanup_django, initialize_database
 from catcafe_admin.public import current_promotions, public_bp
 from models import Cat, Contact, MenuItem, Page, Slide, SocialLink, db
 
@@ -34,11 +35,12 @@ def create_app(config=None):
     with app.app_context():
         if db.engine.dialect.name == "sqlite":
             event.listen(db.engine, "connect", enable_sqlite_foreign_keys)
-        db.create_all()
+        initialize_database()
         migrate_menu()
         if not app.testing:
             bootstrap_admin()
 
+    app.cli.add_command(cleanup_django)
     app.context_processor(inject_globals)
     app.register_error_handler(404, not_found)
     app.add_template_filter(price_filter, "price")

@@ -18,18 +18,9 @@ services:
     environment:
       SQLITE_PATH: sqlite:////data/cafe.sqlite3
     volumes:
-      - ./db.sqlite3:/seed.sqlite3:ro
       - cafe_data:/data
       - cafe_uploads:/app/media/uploads
-    command:
-      - /bin/sh
-      - -ec
-      - |
-        if [ ! -f /data/cafe.sqlite3 ]; then
-          cp /seed.sqlite3 /data/seed.tmp
-          mv /data/seed.tmp /data/cafe.sqlite3
-        fi
-        exec flask --app app:create_app run --host=0.0.0.0 --port=5000
+    command: ["flask", "--app", "app:create_app", "run", "--host=0.0.0.0", "--port=5000"]
     ports:
       - "127.0.0.1:${CATCAFE_PORT:-8000}:5000"
     healthcheck:

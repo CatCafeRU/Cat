@@ -1,0 +1,274 @@
+{
+  "cat": [
+    {
+      "id": 1,
+      "name": "Персик",
+      "name_en": "Peach",
+      "bio": "Любит солнечные подоконники и внимание гостей.",
+      "bio_en": "Loves sunny windowsills and attention.",
+      "photo": "cats/demo-1.jpg",
+      "sort_order": 0,
+      "active": 1
+    },
+    {
+      "id": 2,
+      "name": "Булочка",
+      "name_en": "Bun",
+      "bio": "Главная исследовательница коробок и уютных уголков.",
+      "bio_en": "Our chief explorer of boxes and cozy corners.",
+      "photo": "cats/demo-2.jpg",
+      "sort_order": 0,
+      "active": 1
+    },
+    {
+      "id": 3,
+      "name": "Плюш",
+      "name_en": "Plush",
+      "bio": "Спокойный мурчун и профессиональный дрематель.",
+      "bio_en": "A calm purrer and professional napper.",
+      "photo": "cats/demo-3.jpg",
+      "sort_order": 0,
+      "active": 1
+    }
+  ],
+  "slide": [
+    {
+      "id": 1,
+      "caption": "Тёплый кофе и мягкие лапки",
+      "caption_en": "Warm coffee and soft paws",
+      "image": "slides/demo-1.jpg",
+      "sort_order": 0,
+      "active": 1
+    },
+    {
+      "id": 2,
+      "caption": "Знакомьтесь с нашими котиками",
+      "caption_en": "Meet our cats",
+      "image": "slides/demo-2.jpg",
+      "sort_order": 1,
+      "active": 1
+    },
+    {
+      "id": 3,
+      "caption": "Время для уютной паузы",
+      "caption_en": "Time for a cozy pause",
+      "image": "slides/demo-3.jpg",
+      "sort_order": 2,
+      "active": 1
+    }
+  ],
+  "contact": [
+    {
+      "id": 1,
+      "address": "Демо-адрес: Москва, Красная площадь (не адрес кафе)",
+      "phone": "+7 (000) 000-00-00",
+      "email": "hello@example.com",
+      "hours": "Ежедневно · 10:00–21:00",
+      "map_url": "https://www.openstreetmap.org/export/embed.html?bbox=37.615%2C55.751%2C37.627%2C55.757&layer=mapnik&marker=55.754%2C37.621",
+      "social_url": "",
+      "address_en": "Demo address: Moscow, Red Square (not the café address)",
+      "hours_en": "Daily · 10:00–21:00"
+    }
+  ],
+  "page": [
+    {
+      "id": 1,
+      "slug": "about",
+      "title": "Место для маленьких радостей",
+      "body": "Мурместо — вымышленное котокафе для демонстрации проекта. Здесь можно выпить кофе, отдохнуть и познакомиться с котиками.\n\nЗамените этот текст и добавьте фото команды в панели администратора.",
+      "title_en": "A place for little joys",
+      "body_en": "Murmesto is a fictional cat café created to demonstrate this project. Replace this text and add a team photo in the admin panel.",
+      "image": "pages/demo-4.jpg",
+      "team_image": "pages/demo-6.jpg"
+    }
+  ],
+  "galleryphoto": [
+    {
+      "id": 1,
+      "title": "Демо: Персик",
+      "image": "gallery/demo-1.jpg",
+      "sort_order": 1,
+      "active": 1,
+      "cat_id": 1,
+      "title_en": "Demo: Peach"
+    },
+    {
+      "id": 2,
+      "title": "Демо: Булочка",
+      "image": "gallery/demo-2.jpg",
+      "sort_order": 2,
+      "active": 1,
+      "cat_id": 2,
+      "title_en": "Demo: Bun"
+    },
+    {
+      "id": 3,
+      "title": "Демо: Плюш",
+      "image": "gallery/demo-3.jpg",
+      "sort_order": 3,
+      "active": 1,
+      "cat_id": 3,
+      "title_en": "Demo: Plush"
+    },
+    {
+      "id": 4,
+      "title": "Демо: интерьер",
+      "image": "gallery/demo-5.jpg",
+      "sort_order": 4,
+      "active": 1,
+      "cat_id": null,
+      "title_en": "Demo: interior"
+    }
+  ],
+  "news": [
+    {
+      "id": 1,
+      "title": "Мы открылись",
+      "title_en": "We are open",
+      "summary": "Пример новости для демонстрации сайта.",
+      "summary_en": "A sample news story for the site.",
+      "body": "Это демонстрационная новость. Замените её настоящей историей в админке.",
+      "body_en": "This is a demo news story. Replace it in the admin panel.",
+      "image": "",
+      "published_at": "2026-11-18 18:08:09.307733",
+      "published": 1
+    },
+    {
+      "id": 2,
+      "title": "Знакомьтесь: наши котики",
+      "title_en": "Meet our cats",
+      "summary": "Пример новости для демонстрации сайта.",
+      "summary_en": "A sample news story for the site.",
+      "body": "Это демонстрационная новость. Замените её настоящей историей в админке.",
+      "body_en": "This is a demo news story. Replace it in the admin panel.",
+      "image": "",
+      "published_at": "2026-11-18 18:08:09.312448",
+      "published": 1
+    },
+    {
+      "id": 3,
+      "title": "Новинки в меню",
+      "title_en": "New on the menu",
+      "summary": "Пример новости для демонстрации сайта.",
+      "summary_en": "A sample news story for the site.",
+      "body": "Это демонстрационная новость. Замените её настоящей историей в админке.",
+      "body_en": "This is a demo news story. Replace it in the admin panel.",
+      "image": "",
+      "published_at": "2026-11-18 18:08:09.316785",
+      "published": 1
+    }
+  ],
+  "menuitem": [
+    {
+      "id": 1,
+      "category": "Кофе",
+      "name": "Капучино",
+      "name_en": "Cappuccino",
+      "description": "Нежный кофе с молочной пенкой.",
+      "description_en": "Coffee with soft milk foam.",
+      "price": 220,
+      "icon": "☕",
+      "sort_order": 0,
+      "active": 1,
+      "category_en": "Coffee"
+    },
+    {
+      "id": 2,
+      "category": "Кофе",
+      "name": "Латте",
+      "name_en": "Latte",
+      "description": "Много молока и немного кофейной магии.",
+      "description_en": "Milk and a little coffee magic.",
+      "price": 240,
+      "icon": "☕",
+      "sort_order": 1,
+      "active": 1,
+      "category_en": "Coffee"
+    },
+    {
+      "id": 3,
+      "category": "Напитки",
+      "name": "Матча латте",
+      "name_en": "Matcha latte",
+      "description": "Зелёный чай с бархатным молоком.",
+      "description_en": "Green tea with silky milk.",
+      "price": 260,
+      "icon": "🍵",
+      "sort_order": 2,
+      "active": 1,
+      "category_en": "Drinks"
+    },
+    {
+      "id": 4,
+      "category": "Десерты",
+      "name": "Чизкейк",
+      "name_en": "Cheesecake",
+      "description": "Нежный десерт к чашке кофе.",
+      "description_en": "A soft dessert for your coffee.",
+      "price": 290,
+      "icon": "🍰",
+      "sort_order": 3,
+      "active": 1,
+      "category_en": "Desserts"
+    },
+    {
+      "id": 5,
+      "category": "Десерты",
+      "name": "Печенье",
+      "name_en": "Cookie",
+      "description": "Домашнее печенье с шоколадом.",
+      "description_en": "Chocolate chip cookie.",
+      "price": 150,
+      "icon": "🍪",
+      "sort_order": 4,
+      "active": 1,
+      "category_en": "Desserts"
+    }
+  ],
+  "promotion": [
+    {
+      "id": 1,
+      "title": "Доброе утро",
+      "title_en": "Good morning",
+      "description": "Демонстрационная акция: начните день с кофе.",
+      "description_en": "Demo offer: start your day with coffee.",
+      "starts_at": null,
+      "ends_at": null,
+      "active": 1,
+      "show_banner": 1
+    },
+    {
+      "id": 2,
+      "title": "Время для друзей",
+      "title_en": "Time for friends",
+      "description": "Демонстрационная акция для гостей кафе.",
+      "description_en": "Demo offer for café visitors.",
+      "starts_at": null,
+      "ends_at": null,
+      "active": 1,
+      "show_banner": 0
+    }
+  ],
+  "coupon": [
+    {
+      "id": 1,
+      "code": "DEMO10",
+      "discount": "",
+      "conditions": "Демонстрационный купон",
+      "active": 1,
+      "promotion_id": 1,
+      "conditions_en": "Demo coupon",
+      "discount_en": "",
+      "discount_type": "percent",
+      "discount_value": 10,
+      "min_order": 500
+    }
+  ],
+  "promotion_menu_items": [
+    {
+      "id": 1,
+      "promotion_id": 1,
+      "menuitem_id": 1
+    }
+  ]
+}
