@@ -1,0 +1,12 @@
+{% if contact.map_url %}
+  <section class="map-panel" aria-label="Расположение кафе">
+    <p class="map-address">
+      <span role="status" class="map-status"></span>
+      {{ contact.address }} ·
+      <a href="{{ contact.map_url }}" target="_blank" rel="noopener noreferrer">Открыть карту отдельно</a>
+    </p>
+    <iframe class="map" data-src="{{ contact.map_url }}" hidden
+            title="Карта проезда к кафе" referrerpolicy="no-referrer"></iframe>
+  </section>
+  <script defer src="{{ url_for('static', filename='js/contact-map.js') }}"></script>
+{% endif %}

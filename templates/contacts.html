@@ -9,10 +9,7 @@
     <li><strong>Телефон:</strong> {{ contact.phone }}</li>
     <li><strong>Email:</strong> {{ contact.email }}</li>
   </ul>
-  {% if contact.map_url %}
-    <iframe class="map" src="{{ contact.map_url }}" loading="lazy"
-            title="Карта" referrerpolicy="no-referrer-when-downgrade"></iframe>
-  {% endif %}
+  {% include 'contact_map.html' %}
 {% else %}
   <p>Контакты пока не заполнены.</p>
 {% endif %}

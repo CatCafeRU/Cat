@@ -26,7 +26,10 @@
   <button class="carousel-btn next" data-dir="1" aria-label="Вперёд">›</button>
   <div class="carousel-dots">
     {% for s in slides %}
-      <button class="dot {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}"></button>
+      <button type="button" class="dot {% if loop.first %}active{% endif %}"
+              aria-label="Перейти к слайду {{ loop.index }} из {{ loop.length }}"
+              aria-current="{{ 'true' if loop.first else 'false' }}"
+              data-index="{{ loop.index0 }}"></button>
     {% endfor %}
   </div>
 </section>
@@ -72,10 +75,7 @@
   <p><strong>Часы:</strong> {{ contact.hours }}</p>
   <p><strong>Телефон:</strong> {{ contact.phone }}</p>
   <p><strong>Email:</strong> {{ contact.email }}</p>
-  {% if contact.map_url %}
-    <iframe class="map" src="{{ contact.map_url }}" loading="lazy"
-            title="Карта" referrerpolicy="no-referrer-when-downgrade"></iframe>
-  {% endif %}
+  {% include 'contact_map.html' %}
 </section>
 {% endif %}
 <nav aria-label="Ещё о котокафе">

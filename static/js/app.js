@@ -13,7 +13,10 @@
   function show(idx) {
     i = (idx + slides.length) % slides.length;
     slides.forEach((s, k) => s.classList.toggle('active', k === i));
-    dots.forEach((d, k) => d.classList.toggle('active', k === i));
+    dots.forEach((dot, k) => {
+      dot.classList.toggle('active', k === i);
+      dot.setAttribute('aria-current', String(k === i));
+    });
   }
 
   function start() {

@@ -83,21 +83,20 @@ a:hover { color: var(--peach); }
   overflow: hidden;
   margin-bottom: 2.5rem;
   box-shadow: 0 10px 30px rgba(139, 90, 43, .15);
-  background: #000;
+  background: #f5e6d3;
 }
-.carousel-track { position: relative; aspect-ratio: 16/9; }
+.carousel-track { display: grid; }
 .carousel-slide {
-  position: absolute; inset: 0;
+  grid-area: 1 / 1;
+  min-width: 0;
   opacity: 0; transition: opacity .6s ease;
+  pointer-events: none;
 }
-.carousel-slide.active { opacity: 1; }
-.carousel-slide img { width: 100%; height: 100%; object-fit: cover; }
+.carousel-slide.active { opacity: 1; pointer-events: auto; }
+.carousel-slide img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; }
 .carousel-caption {
-  position: absolute; bottom: 1rem; left: 1rem; right: 1rem;
-  background: rgba(0,0,0,.55);
-  color: white; padding: .6rem 1rem;
-  border-radius: 12px; font-size: 1rem;
-  max-width: max-content;
+  text-align: center; padding: .7rem 1rem 0;
+  color: var(--ink); font-size: 1rem;
 }
 .carousel-btn {
   position: absolute; top: 50%; transform: translateY(-50%);
@@ -110,14 +109,15 @@ a:hover { color: var(--peach); }
 .carousel-btn.next { right: 1rem; }
 .carousel-btn:hover { background: white; }
 .carousel-dots {
-  position: absolute; bottom: .8rem; left: 0; right: 0;
+  padding: .8rem 0 1rem;
   display: flex; justify-content: center; gap: .5rem;
 }
 .carousel-dots .dot {
   width: 10px; height: 10px; border-radius: 50%;
-  border: none; background: rgba(255,255,255,.6); cursor: pointer;
+  border: none; padding: 0; background: var(--cocoa); cursor: pointer;
 }
-.carousel-dots .dot.active { background: white; }
+.carousel-dots .dot.active { background: white; outline: 2px solid var(--cocoa); }
+.carousel-dots .dot:focus-visible { outline: 3px solid #085991; outline-offset: 3px; }
 
 /* promo banners */
 .promo-banners { display: grid; gap: 1rem; margin-bottom: 2.5rem; }
@@ -192,6 +192,8 @@ a:hover { color: var(--peach); }
 /* contacts */
 .contacts-list { list-style: none; padding: 0; }
 .contacts-list li { padding: .35rem 0; font-size: 1.05rem; }
+.map-address { padding: .8rem 1rem; background: white; border-radius: 12px; }
+.map-address a { text-decoration: underline; }
 .map {
   width: 100%; border: 0; border-radius: 18px;
   aspect-ratio: 16/9;
