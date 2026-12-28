@@ -6,7 +6,8 @@
   <title>{% block title %}{{ t('Котокафе', 'Cat Café') }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/catcafe-public.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='paw.svg') }}">
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32" href="{{ url_for('favicon') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='paw.svg') }}">
 </head>
 <body>
   <header class="site-header">
