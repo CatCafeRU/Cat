@@ -1,20 +1,31 @@
 {% extends 'base.html' %}
-{% block title %}Меню — Котокафе{% endblock %}
+{% block title %}{{ t('Меню', 'Menu') }} — {{ t('Котокафе', 'Cat Café') }}{% endblock %}
 {% block content %}
-<h1>Меню</h1>
-{% if not grouped %}<p>Пока пусто.</p>{% endif %}
+<h1>{{ t('Меню', 'Menu') }}</h1>
+{% if not grouped %}<p>{{ t('Пока пусто.', 'No items yet.') }}</p>{% endif %}
 {% for category, items in grouped.items() %}
   <section class="menu-category">
-    <h2>{{ category }}</h2>
+    <h2>{{ local(items[0], 'category') }}</h2>
     <ul class="menu-list">
       {% for it in items %}
         <li class="menu-item">
           <span class="menu-icon">{{ it.icon }}</span>
-          {% if it.image %}<img class="dish-photo" src="{{ url_for('media', filename=it.image) }}" alt="{{ it.name }}" loading="lazy">{% endif %}
+          {% if it.image %}<img class="dish-photo" src="{{ url_for('media', filename=it.image) }}" alt="{{ local(it, 'name') }}" loading="lazy">{% endif %}
           <div class="menu-body">
-            <div class="menu-name">{{ it.name }}</div>
-            {% if it.description %}<div class="menu-desc">{{ it.description }}</div>{% endif %}
-            {% set nutrients = [('Калорийность', it.calories, 'ккал'), ('Белки', it.protein, 'г'), ('Жиры', it.fat, 'г'), ('Углеводы', it.carbs, 'г')] %}
+            <div class="menu-name">{{ local(it, 'name') }}</div>
+            {% if it.description %}<div class="menu-desc">{{ local(it, 'description') }}</div>{% endif %}
+            {% for offer in offers.get(it.id, []) %}
+              <a class="offer-tag" href="{{ url_for('promotions') }}">{{ local(offer, 'title') }}</a>
+            {% endfor %}
+            {% for promo, coupon in coupon_offers if promo in offers.get(it.id, []) %}
+              {% set final_price = price_with_coupon(it.price, coupon) %}
+              <div><small>{{ t('По купону', 'With code') }} {{ coupon.code }}
+                {% if final_price is not none %}— <strong>{{ final_price|price }} ₽</strong>{% endif %}
+                {% if coupon.min_order %} ({{ t('заказ от', 'minimum order') }} {{ coupon.min_order|price }} ₽){% endif %}
+                {% if coupon.conditions %} · {{ local(coupon, 'conditions') }}{% endif %}
+              </small></div>
+            {% endfor %}
+            {% set nutrients = [(t('Калорийность', 'Calories'), it.calories, t('ккал', 'kcal')), (t('Белки', 'Protein'), it.protein, t('г', 'g')), (t('Жиры', 'Fat'), it.fat, t('г', 'g')), (t('Углеводы', 'Carbs'), it.carbs, t('г', 'g'))] %}
             {% for label, amount, unit in nutrients if amount is not none %}
               <small>{{ label }} {{ amount|price }} {{ unit }}</small>{% if not loop.last %} · {% endif %}
             {% endfor %}
@@ -27,7 +38,7 @@
 {% endfor %}
 {% if coupon_offers %}
 <section>
-  <h2>Купоны и скидки</h2>
+  <h2>{{ t('Купоны и скидки', 'Coupons and discounts') }}</h2>
   {% include 'extended/coupon_offers.html' %}
 </section>
 {% endif %}

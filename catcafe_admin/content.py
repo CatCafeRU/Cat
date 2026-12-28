@@ -2,14 +2,17 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from decimal import Decimal
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
 from flask import abort, current_app, flash, redirect, render_template, request, url_for
+from PIL import Image
 from sqlalchemy.exc import IntegrityError
 
 from models import Contact, Coupon, MenuItem, Page, Promotion, Slide, db
+from .choices import menu_choices, resolve_choice, sync_category
 from .auth import admin_bp, email_valid, require
 from .schema import GalleryPhoto, News, Review, promotion_items, utc_now
 
@@ -34,8 +37,8 @@ class Section:
 
 RESOURCES = {
     "menu": Section(MenuItem, "name", (
-        Field("category", "Категория", limit=100),
-        Field("icon", "Иконка (эмодзи)", required=False, limit=10),
+        Field("category", "Категория", "choice", limit=100),
+        Field("icon", "Иконка (эмодзи)", "choice", required=False, limit=10),
         Field("name", "Название", limit=150),
         Field("description", "Описание", "textarea", False, 12000),
         Field("price", "Цена, ₽", "decimal"),
@@ -61,7 +64,7 @@ RESOURCES = {
         Field("min_order", "Минимальный заказ, ₽", "decimal", False),
         Field("conditions", "Условия выдачи", "textarea", False, 12000),
         Field("active", "Купон активен", "checkbox"),
-    ), create=True),
+    ), create=True, delete=True),
     "news": Section(News, "title", (
         Field("title", "Заголовок", limit=200),
         Field("summary", "Краткое содержание", "textarea", limit=3000),
@@ -70,7 +73,12 @@ RESOURCES = {
         Field("image", "Фотография", "file", False),
         Field("published", "Опубликовать", "checkbox"),
     ), create=True, delete=True),
-    "reviews": Section(Review, "name", (), delete=True),
+    "reviews": Section(Review, "name", (
+        Field("name", "Имя", limit=100),
+        Field("email", "Email", "email", limit=254),
+        Field("text", "Отзыв", "textarea", limit=3000),
+        Field("approved", "Опубликовать на сайте", "checkbox"),
+    ), create=True, delete=True),
     "gallery": Section(GalleryPhoto, "title", (
         Field("title", "Подпись", limit=150),
         Field("image", "Фотография", "file"),
@@ -84,6 +92,7 @@ RESOURCES = {
         Field("active", "Показывать в карусели", "checkbox"),
     ), create=True, delete=True),
     "about": Section(Page, "title", (
+        Field("title", "Заголовок", limit=200),
         Field("body", "Текст (разделяй абзацы пустой строкой)", "textarea", limit=30000),
     )),
     "contacts": Section(Contact, "address", (
@@ -97,12 +106,24 @@ RESOURCES = {
 }
 
 
+# Add optional English fields only where the data model has a translation.
+def localized(spec):
+    fields = []
+    for field in spec.fields:
+        fields.append(field)
+        name = field.name + "_en"
+        if hasattr(spec.model, name):
+            kind = "textarea" if field.kind == "textarea" else "text"
+            fields.append(Field(name, field.label + " (EN)", kind, False, field.limit))
+    return Section(spec.model, spec.title, tuple(fields), spec.create, spec.delete)
+
+
 def spec_for(section):
     spec = RESOURCES.get(section)
     if not spec:
         abort(404)
     require(section)
-    return spec
+    return localized(spec)
 
 
 def records_for(section, spec):
@@ -111,6 +132,10 @@ def records_for(section, spec):
         query = query.filter_by(slug="about")
     if section == "contacts":
         query = query.limit(1)
+    if section == "news":
+        query = query.order_by(None).order_by(News.published_at.desc(), News.id.desc())
+    if section == "reviews":
+        query = query.order_by(None).order_by(Review.approved, Review.created_at.desc(), Review.id.desc())
     if section in ("gallery", "slides"):
         query = query.order_by(None).order_by(spec.model.sort_order, spec.model.id)
     return db.session.scalars(query).all()
@@ -134,6 +159,8 @@ def fresh_record(section, spec):
         return Coupon(discount_en="", conditions_en="", active=True, discount_type="percent")
     if section == "news":
         return News(published_at=utc_now(), published=True)
+    if section == "reviews":
+        return Review(approved=False)
     if section == "slides":
         return Slide(caption_en="", sort_order=0, active=True)
     return spec.model(sort_order=0, active=True)
@@ -157,6 +184,8 @@ def edit_content(section, record_id=None):
         uploaded = None
         try:
             values = read_fields(spec, record)
+            if section == "menu":
+                sync_category(values)
             if section == "promotions":
                 start, end = values["starts_at"], values["ends_at"]
                 if start and end and end < start:
@@ -206,7 +235,8 @@ def render_editor(section, spec, record, record_id, error=None):
     if section == "coupons":
         promotions = db.session.scalars(db.select(Promotion).order_by(Promotion.title)).all()
     return render_template("admin/content_edit.html", section=section, spec=spec, record_id=record_id,
-                           values=values, promotions=promotions, error=error)
+                           values=values, promotions=promotions, error=error,
+                           choices=menu_choices() if section == "menu" else {})
 
 
 def read_fields(spec, record):
@@ -220,6 +250,11 @@ def read_fields(spec, record):
                 raise ValueError(f"{field.label} — обязательное поле.")
             continue
         value = request.form.get(field.name, "").strip()
+        if field.kind == "choice":
+            values[field.name] = resolve_choice(field.name, value)
+            continue
+        if field.name.endswith("_en") and field.name not in request.form:
+            continue
         if field.required and not value:
             raise ValueError(f"{field.label} — обязательное поле.")
         if field.limit and len(value) > field.limit:
@@ -281,6 +316,7 @@ def set_discount_label(values):
     if "." in amount_label:
         amount_label = amount_label.rstrip("0").rstrip(".")
     values["discount"] = f"{amount_label}%" if percent else f"{amount_label} ₽"
+    values["discount_en"] = values["discount"]
 
 
 def save_image(upload):
@@ -295,6 +331,13 @@ def save_image(upload):
         extension = "webp"
     else:
         raise ValueError("Загрузи изображение в формате PNG, JPEG или WebP.")
+    try:
+        with Image.open(BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as img:
+            if img.width * img.height > 24_000_000:
+                raise ValueError("Изображение слишком большое. Максимум 24 мегапикселя.")
+            img.load()
+    except (OSError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise ValueError("Изображение повреждено. Выбери другой файл.") from exc
     path = f"uploads/{uuid4().hex}.{extension}"
     destination = Path(current_app.config["MEDIA_ROOT"]) / path
     destination.parent.mkdir(exist_ok=True, parents=True)
@@ -356,3 +399,13 @@ def edit_promotion_items(record_id):
         flash("Позиции акции сохранены.")
         return redirect(url_for("backoffice.content_list", section="promotions"))
     return render_template("admin/promotion_items.html", promotion=promotion, items=items, linked=linked)
+
+
+@admin_bp.post("/reviews/<int:record_id>/<any(approve,hide):action>")
+def moderate_review(record_id, action):
+    require("reviews")
+    review = db.get_or_404(Review, record_id)
+    review.approved = action == "approve"
+    db.session.commit()
+    flash("Отзыв опубликован." if review.approved else "Отзыв скрыт.")
+    return redirect(url_for("backoffice.content_list", section="reviews"))

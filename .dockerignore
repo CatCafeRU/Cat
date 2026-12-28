@@ -6,3 +6,5 @@
 instance
 media/uploads
 tests
+*.db*
+*.sqlite*

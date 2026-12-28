@@ -1,12 +1,23 @@
 {% extends 'base.html' %}
-{% block title %}Котокафе — главная{% endblock %}
+{% block title %}{{ t('Котокафе', 'Cat Café') }} — {{ t('главная', 'home') }}{% endblock %}
 
 {% block content %}
+{% if banners %}
+<section class="promo-banners">
+  {% for p in banners %}
+    <div class="promo-banner" data-offer="{{ p.id }}-{{ p.starts_at }}-{{ p.ends_at }}-{{ p.title }}-{{ p.description }}">
+      <h3>{{ local(p, 'title') }}</h3>
+      <p>{{ local(p, 'description') }}</p>
+    </div>
+  {% endfor %}
+</section>
+{% endif %}
+
 <section class="hero">
   <div class="hero-logo">
     <span class="hero-paw">🐾</span>
-    <h1>Котокафе</h1>
-    <p>Тёплое место, где кофе встречается с мурчанием.</p>
+    <h1>{{ t('Котокафе', 'Cat Café') }}</h1>
+    <p>{{ t('Тёплое место, где кофе встречается с мурчанием.', 'A cosy corner for coffee and purring cats.') }}</p>
   </div>
 </section>
 
@@ -16,18 +27,18 @@
     {% for s in slides %}
       <div data-index="{{ loop.index0 }}" class="carousel-slide {% if loop.first %}active{% endif %}">
         {% if s.image %}
-          <img src="{{ url_for('media', filename=s.image) }}" alt="{{ s.caption }}">
+          <img src="{{ url_for('media', filename=s.image) }}" alt="{{ local(s, 'caption') }}">
         {% endif %}
-        <div class="carousel-caption">{{ s.caption }}</div>
+        <div class="carousel-caption">{{ local(s, 'caption') }}</div>
       </div>
     {% endfor %}
   </div>
-  <button class="carousel-btn prev" data-dir="-1" aria-label="Назад">‹</button>
-  <button class="carousel-btn next" data-dir="1" aria-label="Вперёд">›</button>
+  <button class="carousel-btn prev" data-dir="-1" aria-label="{{ t('Назад', 'Previous') }}">‹</button>
+  <button class="carousel-btn next" data-dir="1" aria-label="{{ t('Вперёд', 'Next') }}">›</button>
   <div class="carousel-dots">
     {% for s in slides %}
       <button type="button" class="dot {% if loop.first %}active{% endif %}"
-              aria-label="Перейти к слайду {{ loop.index }} из {{ loop.length }}"
+              aria-label="{{ t('Перейти к слайду', 'Go to slide') }} {{ loop.index }}{{ t(' из ', ' of ') }}{{ loop.length }}"
               aria-current="{{ 'true' if loop.first else 'false' }}"
               data-index="{{ loop.index0 }}"></button>
     {% endfor %}
@@ -35,26 +46,15 @@
 </section>
 {% endif %}
 
-{% if banners %}
-<section class="promo-banners">
-  {% for p in banners %}
-    <div class="promo-banner">
-      <h3>{{ p.title }}</h3>
-      <p>{{ p.description }}</p>
-    </div>
-  {% endfor %}
-</section>
-{% endif %}
-
 {% if cats %}
 <section>
-  <h2>Наши коты</h2>
+  <h2>{{ t('Наши коты', 'Our cats') }}</h2>
   <div class="cat-preview">
     {% for c in cats %}
       <div class="cat-card">
-        {% if c.photo %}<img src="{{ url_for('media', filename=c.photo) }}" alt="{{ c.name }}">{% endif %}
-        <h3>{{ c.name }}</h3>
-        <p>{{ c.bio }}</p>
+        {% if c.photo %}<img src="{{ url_for('media', filename=c.photo) }}" alt="{{ local(c, 'name') }}">{% endif %}
+        <h3>{{ local(c, 'name') }}</h3>
+        <p>{{ local(c, 'bio') }}</p>
       </div>
     {% endfor %}
   </div>
@@ -63,24 +63,24 @@
 
 {% if about %}
 <section class="about-snippet">
-  <h2>О нас</h2>
-  <p>{{ about.body }}</p>
+  <h2>{{ t('О нас', 'About us') }}</h2>
+  <p>{{ local(about, 'body') }}</p>
 </section>
 {% endif %}
 
 {% if contact %}
 <section class="contact-block">
-  <h2>Контакты</h2>
-  <p><strong>Адрес:</strong> {{ contact.address }}</p>
-  <p><strong>Часы:</strong> {{ contact.hours }}</p>
-  <p><strong>Телефон:</strong> {{ contact.phone }}</p>
+  <h2>{{ t('Контакты', 'Contact') }}</h2>
+  <p><strong>{{ t('Адрес', 'Address') }}:</strong> {{ local(contact, 'address') }}</p>
+  <p><strong>{{ t('Часы', 'Hours') }}:</strong> {{ local(contact, 'hours') }}</p>
+  <p><strong>{{ t('Телефон', 'Phone') }}:</strong> {{ contact.phone }}</p>
   <p><strong>Email:</strong> {{ contact.email }}</p>
   {% include 'contact_map.html' %}
 </section>
 {% endif %}
-<nav aria-label="Ещё о котокафе">
-  <a href="{{ url_for('updates.news_list') }}">Новости кафе</a> ·
-  <a href="{{ url_for('updates.gallery') }}">Фотогалерея</a>
+<nav aria-label="{{ t('Ещё о котокафе', 'More about the café') }}">
+  <a href="{{ url_for('updates.news_list') }}">{{ t('Новости кафе', 'Café news') }}</a> ·
+  <a href="{{ url_for('updates.gallery') }}">{{ t('Фотогалерея', 'Photo gallery') }}</a>
 </nav>
 <script src="{{ url_for('static', filename='js/promotion-banners.js') }}" defer></script>
 {% endblock %}

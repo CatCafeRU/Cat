@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
-{% block title %}404 — Котокафе{% endblock %}
+{% block title %}404 — {{ t('Котокафе', 'Cat Café') }}{% endblock %}
 {% block content %}
 <div class="not-found">
-  <h1>Мяу… страница убежала 🐈</h1>
-  <p><a href="{{ url_for('home') }}">Вернуться на главную</a></p>
+  <h1>{{ t('Мяу… страница убежала 🐈', 'Meow… this page ran away 🐈') }}</h1>
+  <p><a href="{{ url_for('home') }}">{{ t('Вернуться на главную', 'Back to home') }}</a></p>
 </div>
 {% endblock %}

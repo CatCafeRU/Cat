@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('Отзывы', 'Reviews') }} — {{ t('Котокафе', 'Cat Café') }}{% endblock %}
+{% block content %}
+<h1>{{ t('Отзывы гостей', 'Guest reviews') }}</h1>
+{% for message in get_flashed_messages(category_filter=['review']) %}<p role="status">{{ message }}</p>{% endfor %}
+<div class="review-layout">
+  <form method="post" class="review-form">
+    <h2>{{ t('Оставить отзыв', 'Leave a review') }}</h2>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>{{ t('Имя', 'Name') }}<input required name="name" maxlength="100" autocomplete="name" value="{{ request.form.get('name', '') }}"></label>
+    <label>Email<input required type="email" name="email" maxlength="254" autocomplete="email" value="{{ request.form.get('email', '') }}"></label>
+    <label>{{ t('Отзыв', 'Review') }}<textarea required name="text" maxlength="3000" rows="5">{{ request.form.get('text', '') }}</textarea></label>
+    <small>{{ t('Отзыв появится после проверки. Email останется скрытым.', 'Reviews appear after approval. We keep your email private.') }}</small>
+    <button type="submit">{{ t('Отправить отзыв', 'Submit review') }}</button>
+  </form>
+  <div>
+    {% for review in reviews %}
+      <article class="guest-review">
+        <strong>{{ review.name }}</strong>
+        <time datetime="{{ review.created_at.date().isoformat() }}">{{ review.created_at.strftime('%d.%m.%Y') }}</time>
+        <p class="news-body">{{ review.text }}</p>
+      </article>
+    {% else %}<p>{{ t('Здесь пока нет отзывов.', 'No reviews yet.') }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

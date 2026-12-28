@@ -25,3 +25,25 @@
 }
 .admin-form { grid-template-columns: minmax(0, 1fr); }
 .admin-form fieldset, .admin-form label { min-width: 0; }
+.admin-form [hidden] { display: none !important; }
+.admin-panel .admin-card { background: white; border-color: #e6cfb7; }
+.admin-card h2 { margin: 0; }
+.admin-panel button, .admin-card .delete-link {
+  display: inline-block; font: inherit; border: 0; padding: .55rem 1rem; border-radius: .6rem;
+  cursor: pointer; background: var(--cocoa); color: white; text-decoration: none;
+}
+.admin-card .delete-link { color: #962e20; background: #ffede9; }
+.admin-card form { display: inline-block; margin: .5rem .75rem .5rem 0; }
+.admin-form input, .admin-form select, .admin-form textarea {
+  border-radius: .6rem; border: 1px solid #aa8e73; background: white; margin-top: .25rem;
+}
+.password-field { position: relative; }
+.password-field #password { padding-right: 3.2rem; }
+.password-field button { position: absolute; right: 0; top: 0; height: 100%; background: transparent; color: var(--ink); }
+.password-field svg { display: block; }
+.password-field [aria-pressed=false] .slash { display: none; }
+.admin-preview { width: min(100%, 20rem); max-height: 13rem; object-fit: contain; border-radius: .6rem; margin-block: .6rem; }
+.admin-preview:not([hidden]) { display: block; }
+.admin-list { display: grid; padding: 0; list-style: none; gap: .75rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.admin-list a { display: block; background: white; border-radius: 1rem; padding: 1rem; text-decoration: none; font-weight: 700; }
+.admin-list a:hover { box-shadow: inset 0 0 0 2px var(--caramel); color: var(--ink); }
