@@ -34,16 +34,59 @@
 - ID авто-теста
 - Что проверяет
 
-### 4. auto_tests — авто тесты
+### 4. catcafe_autotests — авто тесты
 Структура проекта:
 ```bash
-├── auto_tests/
-│   ├── const.py                          # Константы
-│   ├── test_homepage_api.py              # API-тестирование главной страницы
-│   ├── test_homepage_ui.py               # UI-тестирование главной страницы
-│   ├── test_menu_and_promotion_api.py    # API-тестирование старниц меню и акций
-│   ├── test_cats_api.py                  # API-тестирование старницы коты
-│   └── test_about_api.py                 # API-тестирование старницы о нас
+├── catcafe_autotests/
+│   ├── reports/                          # отчеты о тестировании
+│   ├── tests/                            # автотесты
+│   ├── .env.example                      # пример env
+│   ├── requirements.txt                  # зависимости
 ```
+
+Настройка:
+
+Скопируйте `.env.example` в `.env` и укажите действующие данные администратора:
+
+```env
+CATCAFE_BASE_URL=http://127.0.0.1:8000
+CATCAFE_ADMIN_LOGIN=...
+CATCAFE_ADMIN_PASSWORD=...
+CATCAFE_TIMEOUT=7000
+```
+
+Не добавляйте `.env` в Git.
+
+Запуск автотестов
+
+```bash
+pytest
+```
+
+Только публичная часть:
+
+```bash
+pytest -m public
+```
+
+Только проверки админки:
+
+```bash
+pytest -m admin
+```
+
+Подробный отчёт:
+
+```bash
+pytest -v
+```
+
+HTML-отчёт:
+
+```bash
+pytest --html=reports/report.html --self-contained-html
+```
+
+Создайте папку `reports` перед запуском, если её ещё нет:
 
 ### 5. status — статусы тестов (пройдены/не пройдены)
