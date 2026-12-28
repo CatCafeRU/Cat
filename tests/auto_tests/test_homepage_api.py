@@ -1,7 +1,12 @@
+'''
+Автотесты: AUTO-1, AUTO-12, AUTO-13
+'''
+
+
 import pytest
 import requests
 from bs4 import BeautifulSoup
-from tests.auto_tests.const import BASE_URL
+from auto_tests.const import BASE_URL
 
 @pytest.fixture(scope="module")
 def homepage():

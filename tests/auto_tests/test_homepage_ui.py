@@ -1,6 +1,10 @@
+'''
+Автотесты: AUTO-14, AUTO-15
+'''
+
 import pytest
 from playwright.sync_api import Page, expect, Browser
-from tests.auto_tests.const import BASE_URL
+from auto_tests.const import BASE_URL
 
 @pytest.fixture(scope="module")
 def browser():

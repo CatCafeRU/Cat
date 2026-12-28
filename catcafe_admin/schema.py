@@ -71,3 +71,12 @@ promotion_items = db.Table(
     db.Column("menuitem_id", db.ForeignKey("cafe_menuitem.id"), nullable=False),
     db.UniqueConstraint("promotion_id", "menuitem_id"),
 )
+
+
+class MenuChoice(db.Model):
+    """Keep the menu vocabulary even if the last dish in a category is removed."""
+    __tablename__ = "catcafe_menu_choice"
+    kind = db.Column(db.String(12), primary_key=True)
+    key = db.Column(db.String(200), primary_key=True)
+    label = db.Column(db.String(100), nullable=False)
+    label_en = db.Column(db.String(100), nullable=False, default="")
