@@ -8,7 +8,7 @@ document.querySelectorAll('.promo-banners').forEach((section) => {
 
   section.querySelectorAll('.promo-banner').forEach((banner) => {
     const title = banner.querySelector('h3').textContent.trim();
-    const key = 'catcafe:closed-promotion:' + banner.textContent.trim();
+    const key = 'catcafe:closed-promotion:' + banner.dataset.offer;
     try {
       if (sessionStorage.getItem(key)) {
         close(banner);
@@ -20,8 +20,9 @@ document.querySelectorAll('.promo-banners').forEach((section) => {
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = 'Закрыть';
-    button.setAttribute('aria-label', 'Закрыть уведомление «' + title + '»');
+    const english = document.documentElement.lang === 'en';
+    button.textContent = english ? 'Close' : 'Закрыть';
+    button.setAttribute('aria-label', (english ? 'Close offer «' : 'Закрыть уведомление «') + title + '»');
     button.addEventListener('click', () => {
       close(banner);
       try {

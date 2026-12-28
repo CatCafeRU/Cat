@@ -15,3 +15,9 @@ instance/
 # Local SQLite databases, backups and journals
 *.sqlite3
 *.sqlite3-*
+
+# Local SQLite databases produced by Compose or manual backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*

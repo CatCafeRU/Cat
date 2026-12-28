@@ -5,14 +5,24 @@
 {% for record in records %}
   <article class="admin-card">
     <h2>{{ record|attr(spec.title) }}</h2>
+    {% if section == 'news' %}
+      <p>{{ record.published_at.strftime('%d.%m.%Y') }} · {{ 'К публикации' if record.published else 'Черновик' }}</p>
+      {% if record.image %}<img class="admin-preview" src="{{ url_for('media', filename=record.image) }}" loading="lazy" alt="{{ record.title }}">{% endif %}
+    {% elif section == 'coupons' %}
+      <p>{{ record.discount or (record.discount_value|price ~ ('%' if record.discount_type == 'percent' else ' ₽')) }} · {{ record.promotion.title }} · {{ 'Активен' if record.active else 'Отключён' }}</p>
+    {% endif %}
     {% if section == 'menu' %}<p>{{ record.icon }} {{ record.category }} · {{ record.price|price }} ₽</p>{% endif %}
     {% if section == 'reviews' %}
       <p>{{ record.created_at.strftime('%d.%m.%Y') }} · {% if record.approved %}Одобрен{% else %}Ожидает модерации{% endif %}</p>
       <p class="preserve-lines">{{ record.text }}</p>
+      <form method="post" action="{{ url_for('backoffice.moderate_review', record_id=record.id, action='hide' if record.approved else 'approve') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button type="submit">{{ 'Скрыть' if record.approved else 'Одобрить' }}</button>
+      </form>
     {% endif %}
     {% if spec.fields %}<a href="{{ url_for('backoffice.edit_content', section=section, record_id=record.id) }}">Редактировать</a>{% endif %}
     {% if section == 'promotions' %}<a href="{{ url_for('backoffice.edit_promotion_items', record_id=record.id) }}">Позиции меню</a>{% endif %}
-    {% if spec.delete %}<a href="{{ url_for('backoffice.delete_content', section=section, record_id=record.id) }}">Удалить</a>{% endif %}
+    {% if spec.delete %}<a class="delete-link" href="{{ url_for('backoffice.delete_content', section=section, record_id=record.id) }}">Удалить</a>{% endif %}
   </article>
 {% else %}
   <p>Пока нет записей.</p>

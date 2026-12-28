@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
-{% block title %}О нас — Котокафе{% endblock %}
+{% block title %}{{ t('О нас', 'About us') }} — {{ t('Котокафе', 'Cat Café') }}{% endblock %}
 {% block content %}
-<h1>{{ page.title }}</h1>
+<h1>{{ local(page, 'title') }}</h1>
 <div class="about-body">
-  <p>{{ page.body }}</p>
+  <p>{{ local(page, 'body') }}</p>
 </div>
 <div class="about-images">
   {% if page.image %}
-    <img src="{{ url_for('media', filename=page.image) }}" alt="Интерьер">
+    <img src="{{ url_for('media', filename=page.image) }}" alt="{{ t('Интерьер', 'Interior') }}">
   {% endif %}
   {% if page.team_image %}
-    <img src="{{ url_for('media', filename=page.team_image) }}" alt="Команда">
+    <img src="{{ url_for('media', filename=page.team_image) }}" alt="{{ t('Команда', 'Team') }}">
   {% endif %}
 </div>
 {% endblock %}

@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
-{% block title %}Акции — Котокафе{% endblock %}
+{% block title %}{{ t('Акции', 'Offers') }} — {{ t('Котокафе', 'Cat Café') }}{% endblock %}
 {% block content %}
-<h1>Акции</h1>
+<h1>{{ t('Акции', 'Offers') }}</h1>
 <div class="promo-grid">
   {% for p in promotions %}
     <article class="promo-card">
-      <h3>{{ p.title }}</h3>
-      <p>{{ p.description }}</p>
+      <h3>{{ local(p, 'title') }}</h3>
+      <p>{{ local(p, 'description') }}</p>
       {% if p.starts_at or p.ends_at %}
         <p class="promo-dates">
-          {% if p.starts_at %}с {{ p.starts_at.strftime('%d.%m.%Y') }}{% endif %}
-          {% if p.ends_at %} по {{ p.ends_at.strftime('%d.%m.%Y') }}{% endif %}
+          {% if p.starts_at %}{{ t('с','from') }} {{ p.starts_at.strftime('%d.%m.%Y') }}{% endif %}
+          {% if p.ends_at %}{{ t(' по',' until') }} {{ p.ends_at.strftime('%d.%m.%Y') }}{% endif %}
         </p>
       {% endif %}
       {% set coupons = active_coupons.get(p.id) %}
@@ -19,28 +19,29 @@
           {% for c in coupons %}
             <li>
               <strong>{{ c.code }}</strong>
-              {% if c.discount %}— {{ c.discount }}{% endif %}
-              {% if c.min_order %} (от {{ c.min_order | price }} ₽){% endif %}
+              {% if c.discount %}— {{ local(c, 'discount') }}
+              {% elif c.discount_value is not none %}— {{ c.discount_value|price }}{{ '%' if c.discount_type == 'percent' else ' ₽' }}{% endif %}
+              {% if c.min_order %} {{ t('(от ', '(from ') }}{{ c.min_order | price }} ₽){% endif %}
             </li>
           {% endfor %}
         </ul>
       {% endif %}
     </article>
   {% else %}
-    <p>Сейчас акций нет.</p>
+    <p>{{ t('Сейчас акций нет.', 'No active offers.') }}</p>
   {% endfor %}
 </div>
 {% for promotion in promotions if items_by_promotion.get(promotion.id) %}
 <section>
-  <h2>Позиции меню по акции «{{ promotion.title }}»</h2>
+  <h2>{{ t('Позиции меню по акции', 'Menu items in the offer') }} «{{ local(promotion, 'title') }}»</h2>
   <ul>
-    {% for item in items_by_promotion[promotion.id] %}<li>{{ item.name }}</li>{% endfor %}
+    {% for item in items_by_promotion[promotion.id] %}<li>{{ local(item, 'name') }}</li>{% endfor %}
   </ul>
 </section>
 {% endfor %}
 {% if coupon_offers %}
 <section>
-  <h2>Условия выдачи купонов</h2>
+  <h2>{{ t('Условия выдачи купонов', 'Coupon terms') }}</h2>
   {% include 'extended/coupon_offers.html' %}
 </section>
 {% endif %}

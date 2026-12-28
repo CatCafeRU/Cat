@@ -5,9 +5,11 @@ from secrets import token_hex
 from flask import Flask, abort, current_app, render_template, send_from_directory
 from sqlalchemy import event
 
+from catcafe_admin.language import select_language, translations
+from catcafe_admin.choices import init_choices
 from catcafe_admin.content import admin_bp
 from catcafe_admin.auth import bootstrap_admin
-from catcafe_admin.seed import cleanup_django, initialize_database
+from catcafe_admin.seed import cleanup_django, initialize_database, seed_sprint
 from catcafe_admin.public import current_promotions, public_bp
 from models import Cat, Contact, MenuItem, Page, Slide, SocialLink, db
 
@@ -37,10 +39,14 @@ def create_app(config=None):
             event.listen(db.engine, "connect", enable_sqlite_foreign_keys)
         initialize_database()
         migrate_menu()
+        init_choices()
         if not app.testing:
             bootstrap_admin()
 
     app.cli.add_command(cleanup_django)
+    app.cli.add_command(seed_sprint)
+    app.before_request(select_language)
+    app.context_processor(translations)
     app.context_processor(inject_globals)
     app.register_error_handler(404, not_found)
     app.add_template_filter(price_filter, "price")

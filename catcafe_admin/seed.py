@@ -1,6 +1,7 @@
 """Initialize a new SQLite database and support explicit legacy cleanup."""
 import json
 import sqlite3
+from datetime import datetime
 from contextlib import closing
 from pathlib import Path
 
@@ -8,10 +9,11 @@ import click
 from sqlalchemy import inspect
 
 from models import db
+from .schema import News, Review
 
-# Keep parents before dependent rows. Never import sessions, users or reviews.
+# Keep parents before dependent rows. Never import sessions or accounts.
 DEMO_TABLES = (
-    "cat", "slide", "contact", "page", "galleryphoto", "news",
+    "cat", "slide", "contact", "page", "galleryphoto", "news", "review",
     "menuitem", "promotion", "coupon", "promotion_menu_items",
 )
 LEGACY_TABLES = (
@@ -78,3 +80,40 @@ def cleanup_django():
         if conn.exec_driver_sql("PRAGMA foreign_key_check").first():
             raise click.ClickException("Нарушена целостность данных. Удаление отменено.")
         click.echo("Удалено таблиц: " + str(len(legacy)))
+
+
+@click.command("seed-sprint3")
+def seed_sprint():
+    """Add examples to an existing demo site, preserving user content."""
+    demo = json.loads(Path(__file__).with_name("demo.json").read_text(encoding="utf-8"))
+    old_titles = ("Мы открылись", "Знакомьтесь: наши котики", "Новинки в меню")
+    legacy_en = ("We are open", "Meet our cats", "New on the menu")
+    legacy_times = (307733, 312448, 316785)
+    news_count = review_count = 0
+    for old_title, row in zip(old_titles, demo["news"], strict=True):
+        original_id = row.pop("id")
+        row["published_at"] = datetime.fromisoformat(row["published_at"])
+        if News.query.filter_by(title=row["title"]).first():
+            continue
+        old = News.query.filter_by(
+            id=original_id, title=old_title, published=True, image="",
+            title_en=legacy_en[original_id - 1],
+            published_at=datetime(2026, 11, 18, 18, 8, 9, legacy_times[original_id - 1]),
+            summary="Пример новости для демонстрации сайта.",
+            body="Это демонстрационная новость. Замените её настоящей историей в админке.",
+            summary_en="A sample news story for the site.",
+            body_en="This is a demo news story. Replace it in the admin panel.",
+        ).first()
+        if old:
+            for field, value in row.items():
+                setattr(old, field, value)
+        else:
+            db.session.add(News(**row))
+        news_count += 1
+    for row in demo["review"]:
+        if not Review.query.filter_by(email=row["email"]).first():
+            row["created_at"] = datetime.fromisoformat(row["created_at"])
+            db.session.add(Review(**row))
+            review_count += 1
+    db.session.commit()
+    click.echo(f"Добавлено или обновлено новостей — {news_count}. Добавлено отзывов — {review_count}.")

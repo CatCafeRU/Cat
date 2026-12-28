@@ -1,15 +1,15 @@
 {% extends 'base.html' %}
-{% block title %}Фотогалерея — Котокафе{% endblock %}
+{% block title %}{{ t('Фотогалерея', 'Photo gallery') }} — {{ t('Котокафе', 'Cat Café') }}{% endblock %}
 {% block content %}
-<h1>Фотогалерея</h1>
+<h1>{{ t('Фотогалерея', 'Photo gallery') }}</h1>
 <div class="gallery-grid">
   {% for photo in photos %}
     <figure>
-      <img src="{{ url_for('media', filename=photo.image) }}" alt="{{ photo.title }}" loading="lazy">
-      <figcaption>{{ photo.title }}</figcaption>
+      <img src="{{ url_for('media', filename=photo.image) }}" alt="{{ local(photo, 'title') }}" loading="lazy">
+      <figcaption>{{ local(photo, 'title') }}</figcaption>
     </figure>
   {% else %}
-    <p>Пока фотографий нет.</p>
+    <p>{{ t('Пока фотографий нет.', 'No photos yet.') }}</p>
   {% endfor %}
 </div>
 {% endblock %}

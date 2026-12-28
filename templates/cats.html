@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
-{% block title %}Наши коты — Котокафе{% endblock %}
+{% block title %}{{ t('Наши коты', 'Our cats') }} — {{ t('Котокафе', 'Cat Café') }}{% endblock %}
 {% block content %}
-<h1>Наши коты</h1>
+<h1>{{ t('Наши коты', 'Our cats') }}</h1>
 <div class="cat-grid">
   {% for c in cats %}
     <article class="cat-card">
-      {% if c.photo %}<img src="{{ url_for('media', filename=c.photo) }}" alt="{{ c.name }}">{% endif %}
-      <h3>{{ c.name }}</h3>
-      <p>{{ c.bio }}</p>
+      {% if c.photo %}<img src="{{ url_for('media', filename=c.photo) }}" alt="{{ local(c, 'name') }}">{% endif %}
+      <h3>{{ local(c, 'name') }}</h3>
+      <p>{{ local(c, 'bio') }}</p>
     </article>
   {% else %}
-    <p>Пока никого не завели.</p>
+    <p>{{ t('Пока никого не завели.', 'No cats yet.') }}</p>
   {% endfor %}
 </div>
 {% endblock %}

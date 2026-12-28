@@ -1,22 +1,22 @@
 {% extends 'base.html' %}
-{% block title %}Контакты — Котокафе{% endblock %}
+{% block title %}{{ t('Контакты', 'Contact') }} — {{ t('Котокафе', 'Cat Café') }}{% endblock %}
 {% block content %}
-<h1>Контакты</h1>
+<h1>{{ t('Контакты', 'Contact') }}</h1>
 {% if contact %}
   <ul class="contacts-list">
-    <li><strong>Адрес:</strong> {{ contact.address }}</li>
-    <li><strong>Часы:</strong> {{ contact.hours }}</li>
-    <li><strong>Телефон:</strong> {{ contact.phone }}</li>
+    <li><strong>{{ t('Адрес', 'Address') }}:</strong> {{ local(contact, 'address') }}</li>
+    <li><strong>{{ t('Часы', 'Hours') }}:</strong> {{ local(contact, 'hours') }}</li>
+    <li><strong>{{ t('Телефон', 'Phone') }}:</strong> {{ contact.phone }}</li>
     <li><strong>Email:</strong> {{ contact.email }}</li>
   </ul>
   {% include 'contact_map.html' %}
 {% else %}
-  <p>Контакты пока не заполнены.</p>
+  <p>{{ t('Контакты пока не заполнены.', 'No contact details yet.') }}</p>
 {% endif %}
 {% if social_links or (contact and contact.social_url) %}
-  <h2>Соцсети</h2>
+  <h2>{{ t('Соцсети', 'Social media') }}</h2>
   <ul class="contacts-list">
-    {% if contact and contact.social_url %}<li><a href="{{ contact.social_url }}" rel="noopener" target="_blank">Соцсеть кафе</a></li>{% endif %}
+    {% if contact and contact.social_url %}<li><a href="{{ contact.social_url }}" rel="noopener" target="_blank">{{ t('Соцсеть кафе', 'Visit our social page') }}</a></li>{% endif %}
     {% for s in social_links %}
       <li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.name }}</a></li>
     {% endfor %}

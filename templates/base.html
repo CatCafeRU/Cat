@@ -1,27 +1,40 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Котокафе{% endblock %}</title>
+  <title>{% block title %}{{ t('Котокафе', 'Cat Café') }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/catcafe-public.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='paw.svg') }}">
 </head>
 <body>
   <header class="site-header">
     <a class="logo" href="{{ url_for('home') }}">
       <span class="logo-icon">🐾</span>
-      <span class="logo-text">Котокафе</span>
+      <span class="logo-text">{{ t('Котокафе', 'Cat Café') }}</span>
     </a>
+    {% if contact %}
+    <div class="header-contacts">
+      <a href="tel:{{ contact.phone|replace(' ', '') }}">{{ contact.phone }}</a>
+      <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+    </div>
+    {% endif %}
+    <div class="languages" aria-label="Language">
+      {% for code in ('ru', 'en') %}
+        <a href="?lang={{ code }}" lang="{{ code }}" {% if code == lang %}aria-current="true"{% endif %}>{{ code|upper }}</a>
+      {% endfor %}
+    </div>
     <nav class="nav">
-      <a href="{{ url_for('home') }}">Главная</a>
-      <a href="{{ url_for('menu') }}">Меню</a>
-      <a href="{{ url_for('cats') }}">Коты</a>
-      <a href="{{ url_for('promotions') }}">Акции</a>
-      <a href="{{ url_for('updates.news_list') }}">Новости</a>
-      <a href="{{ url_for('updates.gallery') }}">Галерея</a>
-      <a href="{{ url_for('about') }}">О нас</a>
-      <a href="{{ url_for('contacts') }}">Контакты</a>
+      <a href="{{ url_for('home') }}">{{ t('Главная', 'Home') }}</a>
+      <a href="{{ url_for('menu') }}">{{ t('Меню', 'Menu') }}</a>
+      <a href="{{ url_for('cats') }}">{{ t('Коты', 'Cats') }}</a>
+      <a href="{{ url_for('promotions') }}">{{ t('Акции', 'Offers') }}</a>
+      <a href="{{ url_for('updates.news_list') }}">{{ t('Новости', 'News') }}</a>
+      <a href="{{ url_for('updates.gallery') }}">{{ t('Галерея', 'Gallery') }}</a>
+      <a href="{{ url_for('updates.reviews') }}">{{ t('Отзывы', 'Reviews') }}</a>
+      <a href="{{ url_for('about') }}">{{ t('О нас', 'About us') }}</a>
+      <a href="{{ url_for('contacts') }}">{{ t('Контакты', 'Contact') }}</a>
     </nav>
   </header>
 
@@ -32,7 +45,7 @@
   <footer class="site-footer">
     <div>
       {% if contact %}
-        {{ contact.address }} ·
+        {{ local(contact, 'address') }} ·
         {{ contact.phone }} ·
         {{ contact.email }}
       {% endif %}
