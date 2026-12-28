@@ -51,6 +51,7 @@ def create_app(config=None):
     app.register_error_handler(404, not_found)
     app.add_template_filter(price_filter, "price")
     app.get("/")(home)
+    app.get("/favicon.ico")(favicon)
     for view in (menu, cats, promotions, about, contacts):
         app.get(f"/{view.__name__}", strict_slashes=False)(view)
     app.get("/media/<path:filename>", endpoint="media")(serve_media)
@@ -74,6 +75,10 @@ def migrate_menu():
 
 def enable_sqlite_foreign_keys(connection, _record):
     connection.execute("PRAGMA foreign_keys=ON")
+
+
+def favicon():
+    return send_from_directory(current_app.static_folder, "favicon.ico", mimetype="image/x-icon")
 
 
 def serve_media(filename):

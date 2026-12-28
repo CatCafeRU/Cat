@@ -2,6 +2,8 @@
 {% block content %}
 <h1>Удалить запись?</h1>
 <p>{{ record|attr(spec.title) }}</p>
+{% if section == 'cats' %}<p>Карточка исчезнет из раздела «Коты». Слайды и фотографии галереи сохранятся.</p>{% endif %}
+{% if section == 'slides' %}<p>Слайд исчезнет из карусели. Карточки котов сохранятся.</p>{% endif %}
 {% if section == 'reviews' %}<p class="preserve-lines">{{ record.text }}</p>{% endif %}
 {% if section == 'promotions' %}<p>Связанные купоны также будут удалены.</p>{% endif %}
 {% if section == 'menu' %}<p>Блюдо также исчезнет из всех акций.</p>{% endif %}

@@ -49,6 +49,7 @@
 {% if cats %}
 <section>
   <h2>{{ t('Наши коты', 'Our cats') }}</h2>
+  <p><a href="{{ url_for('cats') }}">{{ t('Посмотреть всех котов', 'Meet all the cats') }} →</a></p>
   <div class="cat-preview">
     {% for c in cats %}
       <div class="cat-card">
