@@ -1,6 +1,17 @@
 {% extends 'admin/base.html' %}
 {% block content %}
-<h1>{{ sections[section] }} · {% if record_id is none %}новая запись{% else %}редактирование{% endif %}</h1>
+{% if section in ('cats', 'slides') %}
+  {% set cat = section == 'cats' %}
+  <h1>{% if record_id %}{{ 'Редактировать карточку кота' if cat else 'Редактировать слайд' }}
+      {% else %}{{ 'Добавить кота' if cat else 'Добавить слайд' }}{% endif %}</h1>
+  {% if 'copy_from' in request.args and not record_id %}
+    <p>Фото скопируется при сохранении. Можно выбрать другое. Исходная запись останется без изменений.</p>
+  {% else %}
+    <p>{{ 'Карточка появится в разделе «Коты». Слайды добавляются отдельно.' if cat else 'Слайд для карусели на главной. Карточка кота создаётся отдельно.' }}</p>
+  {% endif %}
+{% else %}
+  <h1>{{ sections[section] }} · {% if record_id is none %}новая запись{% else %}редактирование{% endif %}</h1>
+{% endif %}
 <form method="post" enctype="multipart/form-data" class="admin-form">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   {% for field in spec.fields %}

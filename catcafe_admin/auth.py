@@ -20,6 +20,7 @@ SECTIONS = {
     "coupons": "Купоны",
     "news": "Новости",
     "reviews": "Отзывы",
+    "cats": "Коты",
     "gallery": "Фотогалерея",
     "slides": "Карусель",
     "about": "О нас",
@@ -115,11 +116,15 @@ def prevent_admin_cache(response):
 
 @admin_bp.context_processor
 def admin_template_globals():
-    return {"csrf_token": csrf_token, "sections": SECTIONS}
+    return {"csrf_token": csrf_token, "sections": SECTIONS, "can_edit": can_edit}
+
+
+def can_edit(section):
+    return g.admin.role == "superadmin" or section in g.admin.permissions
 
 
 def require(section):
-    if g.admin.role != "superadmin" and section not in g.admin.permissions:
+    if not can_edit(section):
         abort(403)
 
 

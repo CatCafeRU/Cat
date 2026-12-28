@@ -1,0 +1,44 @@
+{% extends 'admin/base.html' %}
+{% set cat = section == 'cats' %}
+{% set other = 'slides' if cat else 'cats' %}
+{% block title %}{{ sections[section] }} · Управление котокафе{% endblock %}
+{% block content %}
+<header class="catalog-header">
+  <h1>{{ sections[section] }}</h1>
+  <a class="catalog-add" href="{{ url_for('backoffice.edit_content', section=section) }}">{{ 'Добавить кота' if cat else 'Добавить слайд' }}</a>
+</header>
+{% if cat %}
+  <p>Все опубликованные карточки видны на странице <a href="{{ url_for('cats') }}">«Коты»</a>.
+     Первые три также видны в блоке «Наши коты» на главной. Карусель настраивается отдельно.</p>
+{% else %}
+  <p>Эти слайды показываются в <a href="{{ url_for('home') }}#carousel">карусели на главной</a>.
+     Для страницы «Коты» создайте отдельную карточку.</p>
+{% endif %}
+{% if can_edit(other) %}
+  <p><a href="{{ url_for('backoffice.content_list', section=other) }}">Перейти в раздел «{{ sections[other] }}» →</a></p>
+{% endif %}
+{% for record in records %}
+  {% set photo = record|attr(spec.image_field) %}
+  <article class="admin-card catalog-entry">
+    <img src="{{ url_for('media', filename=photo) if photo else url_for('static', filename='paw.svg') }}"
+         alt="{{ record|attr(spec.title) }}" loading="lazy">
+    <div>
+      <div class="catalog-meta">
+        <span class="{{ 'published' if record.active else 'unpublished' }}">{{ 'Опубликовано' if record.active else 'Скрыто' }}</span>
+        Порядок {{ record.sort_order or 0 }}
+      </div>
+      <h2>{{ record|attr(spec.title) }}</h2>
+      {% if cat %}<p class="preserve-lines">{{ record.bio or '' }}</p>{% endif %}
+      <div class="catalog-actions">
+        <a href="{{ url_for('backoffice.edit_content', section=section, record_id=record.id) }}">Редактировать</a>
+        {% if can_edit(other) %}
+          <a href="{{ url_for('backoffice.edit_content', section=other, copy_from=record.id) }}">{{ 'Добавить в карусель' if cat else 'Создать карточку кота' }}</a>
+        {% endif %}
+        <a class="delete-link" href="{{ url_for('backoffice.delete_content', section=section, record_id=record.id) }}">Удалить</a>
+      </div>
+    </div>
+  </article>
+{% else %}
+  <p>{{ 'Пока нет карточек котов.' if cat else 'В карусели пока нет слайдов.' }}</p>
+{% endfor %}
+{% endblock %}

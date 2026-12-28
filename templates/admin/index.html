@@ -2,7 +2,7 @@
 {% block content %}
 <h1>Панель управления</h1>
 <ul class="admin-list">
-  {% for key, label in sections.items() if g.admin.role == 'superadmin' or key in g.admin.permissions %}
+  {% for key, label in sections.items() if can_edit(key) %}
     <li><a href="{{ url_for('backoffice.content_list', section=key) }}">{{ label }}</a></li>
   {% endfor %}
   {% if g.admin.role == 'superadmin' %}
