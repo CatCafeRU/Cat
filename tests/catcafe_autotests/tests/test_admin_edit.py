@@ -4,6 +4,16 @@ from datetime import date, timedelta
 
 from playwright.sync_api import Page, expect
 
+from io import BytesIO
+from PIL import Image
+
+
+def make_png() -> bytes:
+    image = Image.new("RGB", (10, 10), color="white")
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
 
 def test_edit_promotion(
     admin_page: Page,
@@ -112,19 +122,10 @@ def test_edit_slide(
     page.locator('[name="caption"]').fill(caption)
     page.locator('[name="sort_order"]').fill("100")
 
-    png_bytes = (
-        b"\x89PNG\r\n\x1a\n"
-        b"\x00\x00\x00\rIHDR"
-        b"\x00\x00\x00\x01\x00\x00\x00\x01"
-        b"\x08\x02\x00\x00\x00"
-        b"\x90wS\xde"
-        b"\x00\x00\x00\x00IEND\xaeB`\x82"
-    )
-
-    page.locator('input[type="file"]').set_input_files({
+    page.locator('[name="image"]').set_input_files({
         "name": "slide.png",
         "mimeType": "image/png",
-        "buffer": png_bytes,
+        "buffer": make_png(),
     })
 
     page.get_by_role("button", name="Сохранить").click()

@@ -8,7 +8,7 @@ from playwright.sync_api import Page, expect
 def create_menu_item(page: Page, name: str) -> None:
     page.goto("/admin/menu/new")
 
-    page.locator('[name="category"]').fill("Тестовая категория")
+    page.locator('[name="category"]').select_option(label="Тестовая категория")
     page.locator('[name="name"]').fill(name)
     page.locator('[name="price"]').fill("250")
 

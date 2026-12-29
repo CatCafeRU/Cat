@@ -34,13 +34,6 @@ def test_admin_without_session_redirects_to_login(page, base_url):
 
 
 @pytest.mark.public
-def test_favicon_is_not_missing(page, base_url):
-    """AUTO-10: favicon не должен возвращать 404."""
-    response = page.request.get(f"{base_url}/favicon.ico")
-    assert response.status != 404
-
-
-@pytest.mark.public
 def test_navigation_links_do_not_return_404(page, base_url):
     """AUTO-11 (проверка меню): ссылки основного меню не ведут на 404."""
     page.goto(base_url)

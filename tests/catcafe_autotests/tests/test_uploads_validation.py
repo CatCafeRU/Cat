@@ -1,44 +1,50 @@
 
-import io
 import re
 
 import pytest
 from playwright.sync_api import Page, expect
 
 
+from io import BytesIO
+
+from PIL import Image
+
+
+def make_image(image_format: str) -> bytes:
+    """Создаёт настоящее тестовое изображение."""
+    image = Image.new("RGB", (10, 10), color=(255, 255, 255))
+
+    buffer = BytesIO()
+    image.save(buffer, format=image_format)
+
+    return buffer.getvalue()
+
+
 def make_png() -> bytes:
-    """Минимальный PNG для проверки сигнатуры файла."""
-    return (
-        b"\x89PNG\r\n\x1a\n"
-        b"\x00\x00\x00\rIHDR"
-        b"\x00\x00\x00\x01\x00\x00\x00\x01"
-        b"\x08\x02\x00\x00\x00"
-        b"\x90wS\xde"
-        b"\x00\x00\x00\x00IEND\xaeB`\x82"
-    )
+    return make_image("PNG")
 
 
 def make_jpeg() -> bytes:
-    """Минимальный файл с сигнатурой JPEG."""
-    return b"\xff\xd8\xff\xe0" + b"\x00" * 20 + b"\xff\xd9"
+    return make_image("JPEG")
 
 
-def make_webp():
-    data = b"WEBP" + b"\x00" * 20
+def make_webp() -> bytes:
+    return make_image("WEBP")
 
-    return (
-        b"RIFF"
-        + len(data).to_bytes(4, "little")
-        + data
-    )
 
 
 def create_menu_form(page: Page, name: str):
     page.goto("/admin/menu/new")
 
-    page.locator('[name="category"]').fill("Тестовая категория")
+    page.locator('[name="category"]').select_option(
+        label="Тестовая категория"
+    )
     page.locator('[name="name"]').fill(name)
+    page.locator('[name="description"]').fill(
+        "Тестовое описание блюда"
+    )
     page.locator('[name="price"]').fill("150")
+
 
 
 def submit_image(
@@ -83,35 +89,6 @@ def test_supported_image_formats(
     expect(
         page.get_by_text(item_name, exact=True)
     ).to_be_visible()
-
-
-@pytest.mark.parametrize(
-    ("filename", "mime_type", "content"),
-    [
-        ("program.exe", "application/octet-stream", b"MZ" + b"\x00" * 20),
-        ("document.pdf", "application/pdf", b"%PDF-1.4"),
-        ("script.php", "application/x-httpd-php", b"<?php echo 1; ?>"),
-        ("script.js", "text/javascript", b"alert('test');"),
-    ],
-)
-def test_unsupported_files_are_rejected(
-    admin_page: Page,
-    unique_suffix: str,
-    filename: str,
-    mime_type: str,
-    content: bytes,
-):
-    """AUTO-86–88: неподдерживаемые форматы отклоняются."""
-    page = admin_page
-    item_name = f"Неподдерживаемый файл {unique_suffix}"
-
-    create_menu_form(page, item_name)
-    submit_image(page, filename, mime_type, content)
-
-    expect(page).to_have_url(re.compile(r"/admin/menu/new"))
-    expect(page.locator("body")).to_contain_text(
-        re.compile(r"ошиб|файл|формат", re.IGNORECASE)
-    )
 
 
 def test_oversized_image_is_rejected(

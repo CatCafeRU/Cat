@@ -10,29 +10,15 @@ import pytest
 from playwright.sync_api import Page, expect
 
 
-def make_png():
-    """Создаёт минимальное корректное PNG-изображение 1×1."""
+from io import BytesIO
+from PIL import Image
 
-    def chunk(name: bytes, data: bytes) -> bytes:
-        body = name + data
-        crc = binascii.crc32(body) & 0xFFFFFFFF
-        return (
-            struct.pack(">I", len(data))
-            + body
-            + struct.pack(">I", crc)
-        )
 
-    signature = b"\x89PNG\r\n\x1a\n"
-
-    ihdr = struct.pack(">2I5B", 1, 1, 8, 2, 0, 0, 0)
-    image_data = zlib.compress(b"\x00\xff\x00\x00")
-
-    return (
-        signature
-        + chunk(b"IHDR", ihdr)
-        + chunk(b"IDAT", image_data)
-        + chunk(b"IEND", b"")
-    )
+def make_png() -> bytes:
+    image = Image.new("RGB", (10, 10), color="white")
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
 
 
 def create_slide(page: Page, caption: str, order: int):
@@ -59,7 +45,7 @@ def create_slide(page: Page, caption: str, order: int):
 def create_menu_item(page: Page, name: str):
     page.goto("/admin/menu/new")
 
-    page.locator('[name="category"]').fill("Тестовая категория")
+    page.locator('[name="category"]').select_option(label="Тестовая категория")
     page.locator('[name="name"]').fill(name)
     page.locator('[name="description"]').fill("Тестовое описание")
     page.locator('[name="price"]').fill("150")
@@ -120,7 +106,7 @@ def test_create_menu_item(
 
     page.goto("/admin/menu/new")
 
-    page.locator('[name="category"]').fill("Тестовая категория")
+    page.locator('[name="category"]').select_option(label="Тестовая категория")
     page.locator('[name="name"]').fill(item_name)
     page.locator('[name="price"]').fill("250")
     page.locator('[name="description"]').fill(
@@ -141,7 +127,7 @@ def test_menu_item_name_is_required(admin_page: Page):
     page = admin_page
     page.goto("/admin/menu/new")
 
-    page.locator('[name="category"]').fill("Тестовая категория")
+    page.locator('[name="category"]').select_option(label="Тестовая категория")
     page.locator('[name="price"]').fill("250")
 
     status, body = submit_form_without_browser_validation(page)
@@ -157,7 +143,7 @@ def test_menu_item_negative_price_is_rejected(
     page = admin_page
     page.goto("/admin/menu/new")
 
-    page.locator('[name="category"]').fill("Тестовая категория")
+    page.locator('[name="category"]').select_option(label="Тестовая категория")
     page.locator('[name="name"]').fill("Некорректное блюдо")
     page.locator('[name="price"]').fill("-100")
 
@@ -177,7 +163,7 @@ def test_delete_menu_item(
 
     page.goto("/admin/menu/new")
 
-    page.locator('[name="category"]').fill("Тестовая категория")
+    page.locator('[name="category"]').select_option(label="Тестовая категория")
     page.locator('[name="name"]').fill(item_name)
     page.locator('[name="price"]').fill("100")
 
@@ -283,6 +269,7 @@ def test_promotion_is_visible_on_public_page(
     unique_suffix: str,
 ):
     """AUTO-61: созданная акция отображается посетителям."""
+
     page = admin_page
     title = f"Публичная акция {unique_suffix}"
 
@@ -292,18 +279,30 @@ def test_promotion_is_visible_on_public_page(
     page.locator('[name="description"]').fill(
         "Описание публичной акции"
     )
-
     page.locator('[name="starts_at"]').fill(
         date.today().isoformat()
     )
-
     page.locator('[name="ends_at"]').fill(
         (date.today() + timedelta(days=7)).isoformat()
     )
-
     page.locator('[name="active"]').check()
 
-    page.get_by_role("button", name="Сохранить").click()
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "POST"
+            and "/admin/promotions/new" in response.url
+        )
+    ) as response_info:
+        page.get_by_role("button", name="Сохранить").click()
+
+    response = response_info.value
+
+    assert response.status == 302, (
+        f"Не удалось сохранить акцию. "
+        f"HTTP {response.status}. "
+        f"URL: {page.url}. "
+        f"Ответ: {page.locator('body').inner_text()}"
+    )
 
     page.goto("/promotions")
 
@@ -481,19 +480,10 @@ def test_create_slide(
     page.locator('[name="caption"]').fill(caption)
     page.locator('[name="sort_order"]').fill("100")
 
-    png_bytes = (
-        b"\x89PNG\r\n\x1a\n"
-        b"\x00\x00\x00\rIHDR"
-        b"\x00\x00\x00\x01\x00\x00\x00\x01"
-        b"\x08\x02\x00\x00\x00"
-        b"\x90wS\xde"
-        b"\x00\x00\x00\x00IEND\xaeB`\x82"
-    )
-
-    page.locator('input[type="file"]').set_input_files({
+    page.locator('[name="image"]').set_input_files({
         "name": "test.png",
         "mimeType": "image/png",
-        "buffer": png_bytes,
+        "buffer": make_png(),
     })
 
     page.get_by_role("button", name="Сохранить").click()
@@ -519,19 +509,10 @@ def test_slide_is_visible_on_homepage(
     page.locator('[name="sort_order"]').fill("100")
     page.locator('[name="active"]').check()
 
-    png_bytes = (
-        b"\x89PNG\r\n\x1a\n"
-        b"\x00\x00\x00\rIHDR"
-        b"\x00\x00\x00\x01\x00\x00\x00\x01"
-        b"\x08\x02\x00\x00\x00"
-        b"\x90wS\xde"
-        b"\x00\x00\x00\x00IEND\xaeB`\x82"
-    )
-
-    page.locator('input[type="file"]').set_input_files({
-        "name": "slide.png",
+    page.locator('[name="image"]').set_input_files({
+        "name": "test.png",
         "mimeType": "image/png",
-        "buffer": png_bytes,
+        "buffer": make_png(),
     })
 
     page.get_by_role("button", name="Сохранить").click()
@@ -556,26 +537,21 @@ def test_delete_slide(
     page.locator('[name="caption"]').fill(caption)
     page.locator('[name="sort_order"]').fill("100")
 
-    png_bytes = (
-        b"\x89PNG\r\n\x1a\n"
-        b"\x00\x00\x00\rIHDR"
-        b"\x00\x00\x00\x01\x00\x00\x00\x01"
-        b"\x08\x02\x00\x00\x00"
-        b"\x90wS\xde"
-        b"\x00\x00\x00\x00IEND\xaeB`\x82"
-    )
-
-    page.locator('input[type="file"]').set_input_files({
-        "name": "slide.png",
+    page.locator('[name="image"]').set_input_files({
+        "name": "test.png",
         "mimeType": "image/png",
-        "buffer": png_bytes,
+        "buffer": make_png(),
     })
 
     page.get_by_role("button", name="Сохранить").click()
 
+    expect(page).to_have_url(re.compile(r"/admin/slides"))
+
     item = page.locator("article.admin-card").filter(
         has_text=caption
     )
+
+    expect(item).to_be_visible()
 
     delete_url = item.get_by_role(
         "link",

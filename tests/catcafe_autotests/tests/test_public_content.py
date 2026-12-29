@@ -2,7 +2,7 @@
 
 import pytest
 from playwright.sync_api import expect
-
+import re
 
 @pytest.mark.public
 def test_home_carousel_has_at_least_three_slides(page, base_url):
@@ -149,20 +149,27 @@ def test_contacts_page_displays_contact_data(page, base_url):
 
 
 
+
 @pytest.mark.public
-def test_phone_and_email_are_visible_in_header(page, base_url):
-    """AUTO-18: телефон и email отображаются в шапке сайта."""
+def test_phone_and_email_are_visible_in_footer(page, base_url):
+    """AUTO-18: телефон и email отображаются в подвале сайта."""
 
     page.goto(base_url)
 
-    header = page.locator(".site-header")
+    footer = page.locator(".site-footer")
+    expect(footer).to_be_visible()
 
-    phone = page.locator(".site-footer").inner_text()
+    footer_text = footer.inner_text()
 
-    if not phone.strip():
-        pytest.skip("Контактные данные не заполнены")
+    # Проверяем наличие телефона и email.
+    phone_pattern = r"\+?\d[\d\s()\-]{7,}\d"
+    email_pattern = r"[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}"
 
-    pytest.xfail(
-        "Телефон и email выводятся в подвале, "
-        "а не в шапке сайта."
+    assert re.search(phone_pattern, footer_text), (
+        "Телефон не найден в подвале сайта."
     )
+
+    assert re.search(email_pattern, footer_text), (
+        "Email не найден в подвале сайта."
+    )
+
